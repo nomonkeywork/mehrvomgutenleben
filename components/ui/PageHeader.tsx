@@ -17,7 +17,7 @@ export default function PageHeader({ eyebrow, title, lede, actions = [], aside }
           {actions.length > 0 && (
             <div className="mt-10 flex flex-wrap items-center gap-3">
               {actions.map((a, i) => (
-                <NextLink key={a.href} href={a.href} className={`btn rounded-full px-7 ${i === 0 ? "btn-accent" : "btn-ghost"}`}>
+                <NextLink key={a.href} href={a.href} className={`btn rounded-full px-7 ${i === 0 ? "btn-accent" : "btn-ghost border-base-content/20 hover:border-base-content/40"}`}>
                   {a.label}
                 </NextLink>
               ))}

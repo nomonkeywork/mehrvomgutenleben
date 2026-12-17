@@ -6,6 +6,10 @@ import logo from "@/public/images/logo-brain.png";
 import { usePathname } from "next/navigation";
 import { nav, navCta, phone, site } from "@/lib/content";
 
+// Template (QR menu) tab pills; active page filled.
+const pill =
+  "rounded-full border border-base-content/20 bg-base-100/70 px-3.5 py-1.5 font-semibold whitespace-nowrap transition-colors hover:border-primary aria-[current=page]:border-primary aria-[current=page]:bg-primary aria-[current=page]:text-primary-content";
+
 export default function Navbar() {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
@@ -14,22 +18,18 @@ export default function Navbar() {
 
   return (
     <header className="sticky top-0 z-50 border-b border-base-300 bg-base-100/90 backdrop-blur">
-      <nav aria-label="Hauptnavigation" className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-6 px-6">
+      <nav aria-label="Hauptnavigation" className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-6">
         <NextLink href="/" className="flex items-center gap-2.5 whitespace-nowrap font-display text-lg tracking-tight sm:text-xl" onClick={close}>
           {/* Logo from mehrvomgutenleben.de; alt empty because the brand name follows as text. */}
           <Image src={logo} alt="" priority className="h-8 w-auto sm:h-9" />
           {site.brand}
         </NextLink>
 
-        <ul className="hidden items-center gap-5 whitespace-nowrap text-sm lg:flex">
+        {/* Five pills need ~700px: only beside brand + CTA from xl, hamburger below. */}
+        <ul className="hidden items-center gap-1.5 text-sm xl:flex">
           {nav.map((l) => (
             <li key={l.href}>
-              {/* Template style: active page gets a solid underline. */}
-              <NextLink
-                href={l.href}
-                aria-current={current(l.href)}
-                className="border-b-2 border-transparent py-1 hover:border-base-300 aria-[current=page]:border-base-content"
-              >
+              <NextLink href={l.href} aria-current={current(l.href)} className={pill}>
                 {l.label}
               </NextLink>
             </li>
@@ -41,7 +41,7 @@ export default function Navbar() {
           <NextLink href={navCta.href} className="btn btn-accent btn-sm hidden rounded-full px-5 sm:inline-flex">{navCta.label}</NextLink>
           <button
             type="button"
-            className="btn btn-ghost btn-sm btn-square lg:hidden"
+            className="btn btn-ghost btn-sm btn-square xl:hidden"
             aria-label={open ? "Menü schließen" : "Menü öffnen"}
             aria-expanded={open}
             aria-controls="mobile-nav"
@@ -55,17 +55,21 @@ export default function Navbar() {
       </nav>
 
       {open && (
-        <ul id="mobile-nav" className="menu w-full border-t border-base-300 px-4 py-3 lg:hidden">
-          {nav.map((l) => (
-            <li key={l.href}>
-              <NextLink href={l.href} onClick={close} aria-current={current(l.href)} className="py-3 text-base aria-[current=page]:font-semibold">{l.label}</NextLink>
-            </li>
-          ))}
-          <li><a href={phone.href} className="py-3 text-base tabular-nums">{phone.label}</a></li>
-          <li className="mt-2 sm:hidden">
-            <NextLink href={navCta.href} onClick={close} className="btn btn-accent rounded-full">{navCta.label}</NextLink>
-          </li>
-        </ul>
+        <div id="mobile-nav" className="border-t border-base-300 px-6 py-5 xl:hidden">
+          <ul className="flex flex-wrap gap-2">
+            {nav.map((l) => (
+              <li key={l.href}>
+                <NextLink href={l.href} onClick={close} aria-current={current(l.href)} className={`${pill} inline-block px-4 py-2`}>
+                  {l.label}
+                </NextLink>
+              </li>
+            ))}
+          </ul>
+          <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-3">
+            <a href={phone.href} className="tabular-nums">{phone.label}</a>
+            <NextLink href={navCta.href} onClick={close} className="btn btn-accent rounded-full sm:hidden">{navCta.label}</NextLink>
+          </div>
+        </div>
       )}
     </header>
   );

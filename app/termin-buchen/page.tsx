@@ -51,7 +51,7 @@ export default function TerminBuchen() {
             </div>
           </div>
           {/* Template "Dental emergency" side card, used for the phone line. */}
-          <aside className="self-start rounded-box border-l-4 border-primary bg-neutral-content/10 p-8">
+          <aside className="self-start rounded-box border border-neutral-content/20 bg-neutral-content/5 p-8">
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-neutral-content/70">{page.hours.phoneLabel}</p>
             <a href={phone.href} className="mt-3 block font-display text-3xl tabular-nums">{phone.label}</a>
             <p className="mt-4 leading-relaxed text-neutral-content/75">{page.hours.phoneNote}</p>

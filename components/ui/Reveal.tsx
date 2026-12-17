@@ -10,12 +10,12 @@ export default function Reveal({ children, className, as: Tag = "div", y = 24, d
   useGSAP(
     () => {
       if (reducedMotion()) return;
-      gsap.from(ref.current!.children, {
-        opacity: 0, y, delay, stagger,
+      gsap.fromTo(ref.current!.children, { autoAlpha: 0, y }, {
+        autoAlpha: 1, y: 0, delay, stagger,
         scrollTrigger: { trigger: ref.current, start: "top 80%" },
       });
     },
     { scope: ref },
   );
-  return <Tag ref={ref} className={className}>{children}</Tag>;
+  return <Tag ref={ref} className={className} data-reveal>{children}</Tag>;
 }

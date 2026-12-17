@@ -12,8 +12,8 @@ export default function BusinessStats() {
     () => {
       if (reducedMotion()) return;
       const st = { trigger: ref.current, start: "top 80%" };
-      gsap.from("[data-line]", { scaleX: 0, transformOrigin: "left", duration: 0.8, stagger: 0.12, ease: "power3.out", scrollTrigger: st });
-      gsap.from("[data-stat]", { opacity: 0, y: 16, stagger: 0.12, delay: 0.2, scrollTrigger: st });
+      gsap.fromTo("[data-line]", { autoAlpha: 0, scaleX: 0, transformOrigin: "left" }, { autoAlpha: 1, scaleX: 1, duration: 0.8, stagger: 0.12, ease: "power3.out", scrollTrigger: st });
+      gsap.fromTo("[data-stat]", { autoAlpha: 0, y: 16 }, { autoAlpha: 1, y: 0, stagger: 0.12, delay: 0.2, scrollTrigger: st });
     },
     { scope: ref },
   );
@@ -35,12 +35,12 @@ export default function BusinessStats() {
         <dl ref={ref} className="mt-16 grid grid-cols-2 gap-x-6 gap-y-10 lg:grid-cols-4">
           {business.stats.map((s) => (
             <div key={s.label} className="flex flex-col">
-              <div data-line aria-hidden className="h-px bg-primary/40" />
-              <dt data-stat className="order-last mt-2 text-sm text-base-content/70">
+              <div data-line data-anim aria-hidden className="h-px bg-primary/40" />
+              <dt data-stat data-anim className="order-last mt-2 text-sm text-base-content/70">
                 {s.label}
                 {s.sub && <span className="block">{s.sub}</span>}
               </dt>
-              <dd data-stat className="pt-5 text-4xl font-semibold tracking-tight md:text-5xl">{s.value}</dd>
+              <dd data-stat data-anim className="pt-5 text-4xl font-semibold tracking-tight md:text-5xl">{s.value}</dd>
             </div>
           ))}
         </dl>

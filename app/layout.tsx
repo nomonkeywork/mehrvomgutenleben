@@ -24,7 +24,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="de" data-theme="therapy"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col">
+        {/* Without JS nothing would un-hide the animated elements. */}
+        <noscript dangerouslySetInnerHTML={{ __html: "<style>[data-reveal]>*,[data-anim]{visibility:visible!important}</style>" }} />
+        {children}
+      </body>
     </html>
   );
 }

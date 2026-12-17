@@ -1,4 +1,5 @@
 import Reveal from "./Reveal";
+import { aura } from "./aura";
 
 export type GridItem = { title: string; text: string; meta?: string };
 
@@ -20,8 +21,7 @@ export default function ItemGrid({ items, cols = 3, variant = "rule", onInk, cla
           </>
         );
         return variant === "card" ? (
-          // DaisyUI aura: spinning ring + glow in currentColor; transparent until hover, then the logo teal hue (deeper so it reads on light grounds).
-          <li key={it.title} className="aura block text-transparent transition-colors duration-500 [--aura-padding:3px] hover:text-[oklch(68%_0.12_171)]">
+          <li key={it.title} className={aura}>
             <div className="card h-full bg-base-100 p-7 text-base-content shadow-sm">{body}</div>
           </li>
         ) : (

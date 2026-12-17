@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { aura } from "@/components/ui/aura";
 import SectionHeading from "@/components/ui/SectionHeading";
 import Reveal from "@/components/ui/Reveal";
 import { testimonials, images } from "@/lib/content";
@@ -20,12 +21,14 @@ export default function Testimonials() {
           </Reveal>
           <Reveal stagger={0.12} className="grid gap-6">
             {testimonials.items.map((t) => (
-              <figure key={t.name} className="card bg-base-200">
-                <div className="card-body gap-6">
-                  <blockquote className="text-lg leading-relaxed">{t.quote}</blockquote>
-                  <figcaption className="text-sm font-medium text-base-content/70">— {t.name}</figcaption>
-                </div>
-              </figure>
+              <div key={t.name} className={aura}>
+                <figure className="card h-full bg-base-200 text-base-content">
+                  <div className="card-body gap-6">
+                    <blockquote className="text-lg leading-relaxed">{t.quote}</blockquote>
+                    <figcaption className="text-sm font-medium text-base-content/70">— {t.name}</figcaption>
+                  </div>
+                </figure>
+              </div>
             ))}
           </Reveal>
         </div>

@@ -19,7 +19,7 @@ export default function ProcessSteps() {
 
   const n = steps.steps.length;
   return (
-    <section className="bg-base-100 py-24 md:py-32" aria-labelledby="process-title">
+    <section id="ablauf" className="bg-base-100 py-24 md:py-32" aria-labelledby="process-title">
       <div className="mx-auto max-w-6xl px-6">
         <SectionHeading id="process-title" eyebrow={steps.eyebrow} title={steps.title} intro={steps.intro} />
         <ol ref={ref} className="mt-14 divide-y divide-base-300 border-y border-base-300">

@@ -27,6 +27,11 @@ html {
   scroll-behavior: smooth;
 }
 
+/* Keep anchor targets clear of the sticky 4rem navbar. */
+section[id] {
+  scroll-margin-top: 4rem;
+}
+
 /* Hidden from first paint so SSR HTML doesn't flash before GSAP runs; GSAP's autoAlpha reveals them.
    Reduced motion skips the animations, so nothing is hidden there. */
 @media (prefers-reduced-motion: no-preference) {

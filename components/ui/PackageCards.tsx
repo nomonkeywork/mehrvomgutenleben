@@ -25,7 +25,7 @@ export default function PackageCards({ packages }: { packages: Package[] }) {
               ))}
             </ul>
             <div className="mt-auto flex flex-wrap items-center gap-4 pt-8">
-              <NextLink href={p.cta.href} className={`btn rounded-full px-6 ${featured ? "border-0 bg-base-100 text-base-content hover:bg-base-200" : "btn-primary"}`}>
+              <NextLink href={p.cta.href} className="btn btn-accent rounded-full px-6">
                 {p.cta.label}
               </NextLink>
               {p.secondary && <NextLink href={p.secondary.href} className="link link-hover text-sm">{p.secondary.label}</NextLink>}

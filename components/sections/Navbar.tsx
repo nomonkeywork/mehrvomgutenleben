@@ -32,7 +32,7 @@ export default function Navbar() {
 
         <div className="flex items-center gap-3">
           <a href={phone.href} className="hidden whitespace-nowrap text-sm tabular-nums 2xl:inline">{phone.label}</a>
-          <NextLink href={navCta.href} className="btn btn-primary btn-sm hidden rounded-full px-5 sm:inline-flex">{navCta.label}</NextLink>
+          <NextLink href={navCta.href} className="btn btn-accent btn-sm hidden rounded-full px-5 sm:inline-flex">{navCta.label}</NextLink>
           <button
             type="button"
             className="btn btn-ghost btn-sm btn-square lg:hidden"
@@ -57,7 +57,7 @@ export default function Navbar() {
           ))}
           <li><a href={phone.href} className="py-3 text-base tabular-nums">{phone.label}</a></li>
           <li className="mt-2 sm:hidden">
-            <NextLink href={navCta.href} onClick={close} className="btn btn-primary rounded-full">{navCta.label}</NextLink>
+            <NextLink href={navCta.href} onClick={close} className="btn btn-accent rounded-full">{navCta.label}</NextLink>
           </li>
         </ul>
       )}

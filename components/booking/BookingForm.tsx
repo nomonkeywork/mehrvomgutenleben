@@ -149,7 +149,7 @@ function Form({ initialService, initialSlot }: { initialService: string; initial
             {copy.consent} <NextLink href="/datenschutz" className="link">{copy.privacyLink}</NextLink>
           </span>
         </label>
-        <button type="submit" disabled={status.state === "sending"} className="btn btn-primary btn-lg w-full rounded-full">
+        <button type="submit" disabled={status.state === "sending"} className="btn btn-accent btn-lg w-full rounded-full">
           {status.state === "sending" ? copy.sending : copy.submit}
         </button>
         <p className="text-sm text-base-content/60">{copy.confirmNote}</p>

@@ -21,7 +21,7 @@ export default function ServiceCards({ group, ids, pricesLink }: { group: Servic
             {s.price && <div className="flex justify-between gap-4"><dt className="text-base-content/60">Preis</dt><dd className="text-lg tabular-nums">{s.price}</dd></div>}
           </dl>
           <div className="mt-auto flex flex-wrap items-center gap-4 pt-8">
-            <NextLink href={bookHref(s)} className="btn btn-primary rounded-full px-6">{ctaLabel(s)}</NextLink>
+            <NextLink href={bookHref(s)} className="btn btn-accent rounded-full px-6">{ctaLabel(s)}</NextLink>
             {pricesLink && s.price && <NextLink href={pricesLink.href} className="link link-hover text-sm">{pricesLink.label}</NextLink>}
           </div>
         </li>

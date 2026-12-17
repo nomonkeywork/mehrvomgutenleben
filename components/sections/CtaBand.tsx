@@ -31,7 +31,7 @@ export default function CtaBand() {
             </li>
           ))}
         </ul>
-        <a href={ctaBand.cta.href} className="btn btn-lg mt-10 rounded-full border-0 bg-base-100 px-8 text-base-content hover:bg-base-200">
+        <a href={ctaBand.cta.href} className="btn btn-accent btn-lg mt-10 rounded-full px-8">
           {ctaBand.cta.label}
         </a>
         <p className="mt-4 text-sm opacity-80">{ctaBand.note}</p>

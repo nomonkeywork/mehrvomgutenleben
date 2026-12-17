@@ -8,7 +8,7 @@ type Props = { eyebrow: string; title: string; lede?: string; actions?: Link[]; 
 /** Template page header: large serif h1 on the sage ground, optional aside (prices, glance list, photo). */
 export default function PageHeader({ eyebrow, title, lede, actions = [], aside }: Props) {
   return (
-    <section className="bg-base-200 pb-20 pt-16 md:pb-28 md:pt-24" aria-labelledby="page-title">
+    <section className="bg-base-200 pb-20 pt-32 md:pb-28 md:pt-40" aria-labelledby="page-title">
       <div className="mx-auto grid max-w-6xl items-end gap-12 px-6 lg:grid-cols-[7fr_5fr] lg:gap-16">
         <Reveal>
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary">{eyebrow}</p>

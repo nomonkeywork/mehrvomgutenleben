@@ -2,7 +2,7 @@
 export default function LegalText({ title, lines }: { title: string; lines: string[] }) {
   return (
     <main className="bg-base-100">
-      <article className="mx-auto max-w-3xl px-6 py-20 md:py-28">
+      <article className="mx-auto max-w-3xl px-6 pb-20 pt-36 md:pb-28 md:pt-44">
         <h1 className="text-5xl tracking-tight md:text-6xl">{title}</h1>
         <div className="mt-12 space-y-3 leading-relaxed text-base-content/85">
           {lines.map((l, i) =>

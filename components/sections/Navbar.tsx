@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import NextLink from "next/link";
 import Image from "next/image";
 import logo from "@/public/images/logo-brain.png";
@@ -10,14 +10,28 @@ import { nav, navCta, phone, site } from "@/lib/content";
 const pill =
   "rounded-full border border-base-content/20 bg-base-100/70 px-3.5 py-1.5 font-semibold whitespace-nowrap transition-colors hover:bg-secondary/50 aria-[current=page]:border-secondary aria-[current=page]:bg-secondary aria-[current=page]:text-secondary-content";
 
+// Transparent over the first section; blurred background once the page scrolls.
+const subscribe = (cb: () => void) => {
+  addEventListener("scroll", cb, { passive: true });
+  return () => removeEventListener("scroll", cb);
+};
+const scrolledPast = () => scrollY > 8;
+
 export default function Navbar() {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
+  const scrolled = useSyncExternalStore(subscribe, scrolledPast, () => false);
+  const solid = scrolled || open;
   const close = () => setOpen(false);
   const current = (href: string) => (pathname === href ? "page" : undefined);
 
   return (
-    <header className="sticky top-0 z-50 border-b border-base-300 bg-base-100/90 backdrop-blur">
+    // -mb-16 lets the first section run under the header; first sections add 4rem top padding for it.
+    <header
+      className={`sticky top-0 z-50 -mb-16 border-b transition-[background-color,border-color,backdrop-filter] duration-300 ${
+        solid ? "border-base-300 bg-base-100/80 backdrop-blur-md" : "border-transparent"
+      }`}
+    >
       <nav aria-label="Hauptnavigation" className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-6">
         <NextLink href="/" className="flex items-center gap-2.5 whitespace-nowrap font-display text-lg tracking-tight sm:text-xl" onClick={close}>
           {/* Logo from mehrvomgutenleben.de; alt empty because the brand name follows as text. */}

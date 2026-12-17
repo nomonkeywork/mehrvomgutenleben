@@ -8,7 +8,7 @@ import { nav, navCta, phone, site } from "@/lib/content";
 
 // Template (QR menu) tab pills; active page filled.
 const pill =
-  "rounded-full border border-base-content/20 bg-base-100/70 px-3.5 py-1.5 font-semibold whitespace-nowrap transition-colors hover:border-primary aria-[current=page]:border-primary aria-[current=page]:bg-primary aria-[current=page]:text-primary-content";
+  "rounded-full border border-base-content/20 bg-base-100/70 px-3.5 py-1.5 font-semibold whitespace-nowrap transition-colors hover:bg-secondary/50 aria-[current=page]:border-secondary aria-[current=page]:bg-secondary aria-[current=page]:text-secondary-content";
 
 export default function Navbar() {
   const [open, setOpen] = useState(false);

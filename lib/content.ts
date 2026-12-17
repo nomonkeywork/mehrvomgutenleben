@@ -1,9 +1,29 @@
 // All German copy, verbatim from mehrvomgutenleben.de (fetched 2026-12-17).
+import type { StaticImageData } from "next/image";
+import imgHero from "@/public/images/meike-hero.jpg";
+import imgPortrait from "@/public/images/meike-portrait.jpg";
+import imgAnsatz from "@/public/images/meike-ansatz.jpg";
+import imgHunde from "@/public/images/meike-hunde.jpg";
+import imgBank from "@/public/images/meike-bank.jpg";
+import imgArme from "@/public/images/meike-arme.jpg";
+import imgStrand from "@/public/images/meike-strand.jpg";
 
 export type Link = { label: string; href: string };
 export type Item = { title: string; text: string };
 export type Stat = { value: string; label: string; sub?: string };
 export type Testimonial = { quote: string; name: string };
+export type Img = { src: StaticImageData; alt: string };
+
+// Photos from mehrvomgutenleben.de, used with the client's permission.
+export const images = {
+  hero: { src: imgHero, alt: "Meike Schumann sitzt lächelnd auf einem Felsen am Strand" },
+  portrait: { src: imgPortrait, alt: "Porträt von Meike Schumann vor einer hellen Wand" },
+  approach: { src: imgAnsatz, alt: "Meike Schumann steht auf einem Felsen am Meer und blickt in die Ferne" },
+  testimonials: { src: imgHunde, alt: "Meike Schumann mit zwei Hunden am Strand" },
+  business: { src: imgBank, alt: "Meike Schumann sitzt auf einer Holzbank" },
+  process: { src: imgStrand, alt: "Meike Schumann reißt am Strand die Arme in die Höhe" },
+  cta: { src: imgArme, alt: "" }, // decorative background
+} satisfies Record<string, Img>;
 
 const BOOKING = "https://www.mehrvomgutenleben.de/termin-buchen";
 
@@ -18,18 +38,22 @@ export const site = {
   ctaNote: "*10 minütiges, kostenloses Erstgespräch",
 };
 
+// In-page anchors; ids live on the section components.
 export const nav: Link[] = [
-  { label: "Online Therapie", href: "https://www.mehrvomgutenleben.de/online-therapie" },
-  { label: "Für Unternehmen", href: "https://www.mehrvomgutenleben.de/unternehmen/mhfa-workshops" },
-  { label: "Über mich", href: "https://www.mehrvomgutenleben.de/ueber-mich" },
+  { label: "Über mich", href: "#ueber-mich" },
+  { label: "Online Therapie", href: "#therapie" },
+  { label: "Mein Ansatz", href: "#ansatz" },
+  { label: "Ablauf", href: "#ablauf" },
+  { label: "Für Unternehmen", href: "#unternehmen" },
 ];
+export const navCta: Link = { label: "Termin buchen", href: BOOKING };
 
 export const hero = {
   eyebrow: "ADHS im Erwachsenenalter",
   headline: "„Zu sensibel, zu viel, zu bunt, zu anders\"",
   sub: "- und endlich verstehen, warum.",
   cta: { label: "Kostenloses Kennenlerngespräch", href: BOOKING } satisfies Link,
-  secondary: { label: "Mehr über mich", href: "https://www.mehrvomgutenleben.de/ueber-mich" } satisfies Link,
+  secondary: { label: "Mehr über mich", href: "#ueber-mich" } satisfies Link,
 };
 
 export const welcome = {

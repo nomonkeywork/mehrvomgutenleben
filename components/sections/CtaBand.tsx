@@ -1,7 +1,8 @@
 "use client";
 import { useRef } from "react";
+import Image from "next/image";
 import { gsap, useGSAP, reducedMotion } from "@/lib/gsap";
-import { ctaBand } from "@/lib/content";
+import { ctaBand, images } from "@/lib/content";
 
 export default function CtaBand() {
   const ref = useRef<HTMLDivElement>(null);
@@ -15,7 +16,10 @@ export default function CtaBand() {
 
   return (
     <section id="kontakt" className="bg-base-100 px-6 pb-24 md:pb-32" aria-labelledby="cta-title">
-      <div ref={ref} data-anim className="mx-auto max-w-6xl rounded-box bg-primary px-6 py-16 text-center text-primary-content md:py-24">
+      <div ref={ref} data-anim className="relative isolate mx-auto max-w-6xl overflow-hidden rounded-box bg-primary px-6 py-16 text-center text-primary-content md:py-24">
+        <Image src={images.cta.src} alt={images.cta.alt} fill placeholder="blur" sizes="(min-width: 1152px) 1152px, 100vw" className="-z-20 object-cover" />
+        {/* Strong overlay keeps white text readable on the bright sky. */}
+        <div aria-hidden className="absolute inset-0 -z-10 bg-[oklch(40%_0.07_180/0.85)]" />
         <p className="text-xs font-semibold uppercase tracking-[0.2em] opacity-80">{ctaBand.eyebrow}</p>
         <h2 id="cta-title" className="mt-3 text-3xl font-semibold tracking-tight text-balance md:text-5xl">{ctaBand.title}</h2>
         <p className="mx-auto mt-5 max-w-xl text-lg opacity-90">{ctaBand.intro}</p>

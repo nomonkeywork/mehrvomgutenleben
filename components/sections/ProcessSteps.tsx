@@ -1,8 +1,10 @@
 "use client";
 import { useRef } from "react";
+import Image from "next/image";
 import { gsap, useGSAP, reducedMotion } from "@/lib/gsap";
 import SectionHeading from "@/components/ui/SectionHeading";
-import { process as steps } from "@/lib/content";
+import Reveal from "@/components/ui/Reveal";
+import { process as steps, images } from "@/lib/content";
 
 // Replaces the template's hours table: one row per step, with a bar that fills on scroll.
 export default function ProcessSteps() {
@@ -19,9 +21,20 @@ export default function ProcessSteps() {
 
   const n = steps.steps.length;
   return (
-    <section className="bg-base-100 py-24 md:py-32" aria-labelledby="process-title">
+    <section id="ablauf" className="bg-base-100 py-24 md:py-32" aria-labelledby="process-title">
       <div className="mx-auto max-w-6xl px-6">
-        <SectionHeading id="process-title" eyebrow={steps.eyebrow} title={steps.title} intro={steps.intro} />
+        <div className="grid items-end gap-12 md:grid-cols-[7fr_5fr] md:gap-16">
+          <SectionHeading id="process-title" eyebrow={steps.eyebrow} title={steps.title} intro={steps.intro} />
+          <Reveal>
+            <Image
+              src={images.process.src}
+              alt={images.process.alt}
+              placeholder="blur"
+              sizes="(min-width: 768px) 40vw, 100vw"
+              className="aspect-[4/3] w-full rounded-box object-cover object-[center_70%]"
+            />
+          </Reveal>
+        </div>
         <ol ref={ref} className="mt-14 divide-y divide-base-300 border-y border-base-300">
           {steps.steps.map((s, i) => (
             <li key={s.title} data-step data-anim className="grid gap-3 py-6 md:grid-cols-[3rem_14rem_1fr_16rem] md:items-center md:gap-6">

@@ -1,9 +1,10 @@
 "use client";
 import { useRef } from "react";
+import Image from "next/image";
 import { gsap, useGSAP, reducedMotion } from "@/lib/gsap";
 import SectionHeading from "@/components/ui/SectionHeading";
 import Reveal from "@/components/ui/Reveal";
-import { business } from "@/lib/content";
+import { business, images } from "@/lib/content";
 
 // The template's financing band: 4 figures in a row, divider lines draw in on scroll.
 export default function BusinessStats() {
@@ -21,18 +22,30 @@ export default function BusinessStats() {
   return (
     <section id="unternehmen" className="bg-base-200 py-24 md:py-32" aria-labelledby="business-title">
       <div className="mx-auto max-w-6xl px-6">
-        <div className="grid gap-12 lg:grid-cols-2 lg:items-end">
-          <SectionHeading id="business-title" eyebrow={business.eyebrow} title={business.title} intro={business.intro} />
-          <Reveal as="ul" className="space-y-3">
-            {business.bullets.map((b) => (
-              <li key={b} className="flex gap-3">
-                <span aria-hidden className="text-primary">✓</span>
-                <span>{b}</span>
-              </li>
-            ))}
+        <div className="grid items-center gap-12 lg:grid-cols-[5fr_7fr] lg:gap-16">
+          <Reveal>
+            <Image
+              src={images.business.src}
+              alt={images.business.alt}
+              placeholder="blur"
+              sizes="(min-width: 1024px) 40vw, 100vw"
+              className="aspect-[4/5] w-full rounded-box object-cover"
+            />
           </Reveal>
+          <div>
+            <SectionHeading id="business-title" eyebrow={business.eyebrow} title={business.title} intro={business.intro} />
+            <Reveal as="ul" className="mt-8 space-y-3">
+              {business.bullets.map((b) => (
+                <li key={b} className="flex gap-3">
+                  <span aria-hidden className="text-primary">✓</span>
+                  <span>{b}</span>
+                </li>
+              ))}
+            </Reveal>
+            <a href={business.link.href} className="btn btn-primary mt-10 rounded-full px-8">{business.link.label}</a>
+          </div>
         </div>
-        <dl ref={ref} className="mt-16 grid grid-cols-2 gap-x-6 gap-y-10 lg:grid-cols-4">
+        <dl ref={ref} className="mt-20 grid grid-cols-2 gap-x-6 gap-y-10 lg:grid-cols-4">
           {business.stats.map((s) => (
             <div key={s.label} className="flex flex-col">
               <div data-line data-anim aria-hidden className="h-px bg-primary/40" />
@@ -44,7 +57,6 @@ export default function BusinessStats() {
             </div>
           ))}
         </dl>
-        <a href={business.link.href} className="btn btn-primary mt-14 rounded-full px-8">{business.link.label}</a>
       </div>
     </section>
   );

@@ -16,7 +16,7 @@ npm run lint && npm run build
 - `lib/content.ts` – all German copy as typed constants
 - `lib/gsap.ts` – plugin registration, calm defaults, reduced-motion check
 - `components/ui/` – `Reveal` (scroll fade-up), `SectionHeading`
-- `components/sections/` – `Hero`, `BenefitsGrid`, `ProcessSteps` (done); `ServicesGrid`, `ApproachGrid`, `BusinessStats`, `Testimonials`, `CtaBand`, `Footer` (todo, copy already in `content.ts`)
+- `components/sections/` – `Hero`, `BenefitsGrid`, `ServicesGrid`, `ApproachGrid`, `ProcessSteps`, `BusinessStats`, `Testimonials`, `CtaBand`, `Footer`
 
 ## Sources
 - Content: mehrvomgutenleben.de (German copy kept verbatim)

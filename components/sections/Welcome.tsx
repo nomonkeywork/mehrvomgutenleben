@@ -5,7 +5,7 @@ import { welcome, images, site } from "@/lib/content";
 
 export default function Welcome() {
   return (
-    <section id="ueber-mich" className="bg-base-100 py-24 md:py-32" aria-labelledby="welcome-title">
+    <section id="ueber-mich" className="bg-base-100 pb-24 pt-12 md:pb-32" aria-labelledby="welcome-title">
       <div className="mx-auto grid max-w-6xl items-center gap-12 px-6 md:grid-cols-2 md:gap-16">
         <Reveal>
           <Image

@@ -26,8 +26,8 @@ export default function AdhsTherapiePage() {
         actions={header.actions}
         aside={
           <Image
-            src={images.business.src}
-            alt={images.business.alt}
+            src={images.testimonials.src}
+            alt={images.testimonials.alt}
             placeholder="blur"
             preload
             sizes="(min-width: 1152px) 440px, (min-width: 1024px) 40vw, 100vw"

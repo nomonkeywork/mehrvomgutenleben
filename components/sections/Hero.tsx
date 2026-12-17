@@ -39,7 +39,7 @@ export default function Hero() {
         <div aria-hidden className="absolute inset-0 hidden bg-linear-to-r from-base-100/75 via-base-100/30 to-transparent lg:block" />
       </div>
 
-      <div className="relative mx-auto flex max-w-6xl flex-col justify-center px-6 py-14 lg:min-h-svh lg:pb-20 lg:pt-36">
+      <div className="relative mx-auto flex max-w-6xl flex-col justify-center px-6 py-14 lg:min-h-svh lg:pb-12 lg:pt-36">
         <div className="max-w-[36rem]">
           <p data-hero="eyebrow" data-anim className="text-xs font-semibold uppercase tracking-[0.2em] text-primary">
             {hero.eyebrow}

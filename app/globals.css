@@ -1,0 +1,31 @@
+@import "tailwindcss";
+
+@plugin "daisyui" {
+  themes: therapy --default;
+}
+
+@plugin "daisyui/theme" {
+  name: "therapy";
+  default: true;
+  color-scheme: light;
+  --color-primary: oklch(55% 0.08 180);
+  --color-primary-content: oklch(99% 0 0);
+  --color-base-100: oklch(99% 0 0);
+  --color-base-200: oklch(96% 0.005 180);
+  --color-base-300: oklch(91% 0.008 180);
+  --color-base-content: oklch(25% 0.02 180);
+  --radius-box: 1rem;
+  --radius-field: 0.5rem;
+}
+
+@theme inline {
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}

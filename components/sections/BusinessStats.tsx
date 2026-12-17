@@ -42,7 +42,7 @@ export default function BusinessStats() {
                 </li>
               ))}
             </Reveal>
-            <a href={business.link.href} className="btn btn-primary mt-10 rounded-full px-8">{business.link.label}</a>
+            <a href={business.link.href} className="btn btn-accent mt-10 rounded-full px-8">{business.link.label}</a>
           </div>
         </div>
         <dl ref={ref} className="mt-20 grid grid-cols-2 gap-x-6 gap-y-10 lg:grid-cols-4">

@@ -31,7 +31,7 @@ export default function ProcessSteps() {
               alt={images.process.alt}
               placeholder="blur"
               sizes="(min-width: 768px) 40vw, 100vw"
-              className="aspect-[4/3] w-full rounded-box object-cover object-[center_70%]"
+              className="aspect-[4/3] w-full rounded-box object-cover object-[center_25%]"
             />
           </Reveal>
         </div>
@@ -39,7 +39,7 @@ export default function ProcessSteps() {
           {steps.steps.map((s, i) => (
             <li key={s.title} data-step data-anim className="grid gap-3 py-6 md:grid-cols-[3rem_14rem_1fr_16rem] md:items-center md:gap-6">
               <span className="font-mono text-sm text-primary">{String(i + 1).padStart(2, "0")}</span>
-              <h3 className="text-lg font-semibold">{s.title}</h3>
+              <h3 className="text-lg">{s.title}</h3>
               <p className="text-base-content/70">{s.text}</p>
               <div className="h-2 rounded-full bg-base-200" aria-hidden>
                 <div data-bar data-anim className="h-full rounded-full bg-primary" style={{ width: `${((i + 1) / n) * 100}%` }} />

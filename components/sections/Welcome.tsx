@@ -5,7 +5,7 @@ import { welcome, images, site } from "@/lib/content";
 
 export default function Welcome() {
   return (
-    <section id="ueber-mich" className="bg-base-100 pb-24 md:pb-32" aria-labelledby="welcome-title">
+    <section id="ueber-mich" className="bg-base-100 pb-24 pt-12 md:pb-32" aria-labelledby="welcome-title">
       <div className="mx-auto grid max-w-6xl items-center gap-12 px-6 md:grid-cols-2 md:gap-16">
         <Reveal>
           <Image
@@ -20,7 +20,7 @@ export default function Welcome() {
           <SectionHeading id="welcome-title" eyebrow={welcome.eyebrow} title={welcome.title} intro={welcome.lead} />
           <Reveal className="mt-5 space-y-4 leading-relaxed text-base-content/70">
             {welcome.paragraphs.map((p) => <p key={p}>{p}</p>)}
-            <a href={site.cta.href} className="btn btn-primary mt-4 rounded-full px-8">{site.cta.label}</a>
+            <a href={site.cta.href} className="btn btn-accent mt-4 rounded-full px-8">{site.cta.label}</a>
           </Reveal>
         </div>
       </div>

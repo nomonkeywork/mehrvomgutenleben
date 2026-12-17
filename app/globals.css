@@ -8,19 +8,45 @@
   name: "therapy";
   default: true;
   color-scheme: light;
-  --color-primary: oklch(55% 0.08 180);
-  --color-primary-content: oklch(99% 0 0);
-  --color-base-100: oklch(99% 0 0);
-  --color-base-200: oklch(96% 0.005 180);
-  --color-base-300: oklch(91% 0.008 180);
-  --color-base-content: oklch(25% 0.02 180);
-  --radius-box: 1rem;
-  --radius-field: 0.5rem;
+  /* Neutrals from the GSAP dental template (paper / ground / hairline / ink); teal accent kept. */
+  --color-primary: oklch(50% 0.08 180);
+  --color-primary-content: #f4f8f6;
+  /* Corporate teal from the logo (client's pick). Light: use as a fill behind ink text, never as text. */
+  --color-secondary: oklch(89.6% 0.0631 170.97);
+  --color-secondary-content: #133b38;
+  /* CTA buttons, colours chosen by the client. Note: white on this pink is 3.8:1, below WCAG AA (4.5:1). */
+  --color-accent: oklch(64.6% 0.2588 2.9);
+  --color-accent-content: #ffffff;
+  --color-base-100: #f4f8f6;
+  --color-base-200: #dfeae5;
+  --color-base-300: #bfd0c9;
+  --color-base-content: #133b38;
+  --color-neutral: #133b38;
+  --color-neutral-content: #f4f8f6;
+  --radius-box: 0.5rem;
+  --radius-field: 0.375rem;
+  --radius-selector: 0.375rem;
+  --size-field: 0.25rem;
+  --size-selector: 0.25rem;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
 }
 
 @theme inline {
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --font-display: var(--font-young-serif), Georgia, serif;
+}
+
+/* Template display face for titles. Young Serif ships one weight, so never fake-bold it. */
+h1,
+h2,
+h3,
+.font-display {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-synthesis-weight: none;
 }
 
 html {
@@ -42,4 +68,16 @@ section[id] {
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
+}
+
+/* Mobile grids have no column template; the implicit `auto` column grows to the longest German compound
+   ("Verhaltenstherapie") and overflows. Default to one shrinkable column; any *:grid-cols-* utility overrides. */
+@layer base {
+  .grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Long German compounds ("Kennenlerngespräch") don't fit narrow screens at display sizes: hyphenate there only. */
+@media (width < 40rem) {
+  /* Only long compounds (14+ letters) may split, so "Termine" or "Depression" stay whole. */
+  h1, h2, h3 { hyphens: auto; hyphenate-limit-chars: 14 6 6; overflow-wrap: break-word; }
 }

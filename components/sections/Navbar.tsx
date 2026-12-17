@@ -1,27 +1,60 @@
 "use client";
-import { useState } from "react";
-import { nav, navCta, site } from "@/lib/content";
+import { useState, useSyncExternalStore } from "react";
+import NextLink from "next/link";
+import Image from "next/image";
+import logo from "@/public/images/logo-brain.png";
+import { usePathname } from "next/navigation";
+import { nav, navCta, phone, site } from "@/lib/content";
+
+// Template (QR menu) tab pills; active page filled.
+const pill =
+  "rounded-full border border-base-content/20 bg-base-100/70 px-3.5 py-1.5 font-semibold whitespace-nowrap transition-colors hover:bg-secondary/50 aria-[current=page]:border-secondary aria-[current=page]:bg-secondary aria-[current=page]:text-secondary-content";
+
+// Transparent over the first section; blurred background once the page scrolls.
+const subscribe = (cb: () => void) => {
+  addEventListener("scroll", cb, { passive: true });
+  return () => removeEventListener("scroll", cb);
+};
+const scrolledPast = () => scrollY > 8;
 
 export default function Navbar() {
   const [open, setOpen] = useState(false);
+  const pathname = usePathname();
+  const scrolled = useSyncExternalStore(subscribe, scrolledPast, () => false);
+  const solid = scrolled || open;
   const close = () => setOpen(false);
+  const current = (href: string) => (pathname === href ? "page" : undefined);
 
   return (
-    <header className="sticky top-0 z-50 border-b border-base-300 bg-base-100/85 backdrop-blur">
-      <nav aria-label="Hauptnavigation" className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-6 px-6">
-        <a href="#" className="whitespace-nowrap text-base font-semibold tracking-tight sm:text-lg" onClick={close}>{site.brand}</a>
+    // -mb-16 lets the first section run under the header; first sections add 4rem top padding for it.
+    <header
+      className={`sticky top-0 z-50 -mb-16 border-b transition-[background-color,border-color,backdrop-filter] duration-300 ${
+        solid ? "border-base-300 bg-base-100/80 backdrop-blur-md" : "border-transparent"
+      }`}
+    >
+      <nav aria-label="Hauptnavigation" className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-6">
+        <NextLink href="/" className="flex items-center gap-2.5 whitespace-nowrap font-display text-lg tracking-tight sm:text-xl" onClick={close}>
+          {/* Logo from mehrvomgutenleben.de; alt empty because the brand name follows as text. */}
+          <Image src={logo} alt="" priority className="h-8 w-auto sm:h-9" />
+          {site.brand}
+        </NextLink>
 
-        <ul className="hidden items-center gap-7 text-sm lg:flex">
+        {/* Five pills need ~700px: only beside brand + CTA from xl, hamburger below. */}
+        <ul className="hidden items-center gap-1.5 text-sm xl:flex">
           {nav.map((l) => (
-            <li key={l.href}><a href={l.href} className="link link-hover">{l.label}</a></li>
+            <li key={l.href}>
+              <NextLink href={l.href} aria-current={current(l.href)} className={pill}>
+                {l.label}
+              </NextLink>
+            </li>
           ))}
         </ul>
 
-        <div className="flex items-center gap-2">
-          <a href={navCta.href} className="btn btn-primary btn-sm hidden rounded-full px-5 sm:inline-flex">{navCta.label}</a>
+        <div className="flex items-center gap-3">
+          <NextLink href={navCta.href} className="btn btn-accent btn-sm hidden rounded-full px-5 sm:inline-flex">{navCta.label}</NextLink>
           <button
             type="button"
-            className="btn btn-ghost btn-sm btn-square lg:hidden"
+            className="btn btn-ghost btn-sm btn-square xl:hidden"
             aria-label={open ? "Menü schließen" : "Menü öffnen"}
             aria-expanded={open}
             aria-controls="mobile-nav"
@@ -35,14 +68,21 @@ export default function Navbar() {
       </nav>
 
       {open && (
-        <ul id="mobile-nav" className="menu w-full border-t border-base-300 px-4 py-3 lg:hidden">
-          {nav.map((l) => (
-            <li key={l.href}><a href={l.href} onClick={close} className="py-3 text-base">{l.label}</a></li>
-          ))}
-          <li className="mt-2 sm:hidden">
-            <a href={navCta.href} className="btn btn-primary rounded-full">{navCta.label}</a>
-          </li>
-        </ul>
+        <div id="mobile-nav" className="border-t border-base-300 px-6 py-5 xl:hidden">
+          <ul className="flex flex-wrap gap-2">
+            {nav.map((l) => (
+              <li key={l.href}>
+                <NextLink href={l.href} onClick={close} aria-current={current(l.href)} className={`${pill} inline-block px-4 py-2`}>
+                  {l.label}
+                </NextLink>
+              </li>
+            ))}
+          </ul>
+          <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-3">
+            <a href={phone.href} className="tabular-nums">{phone.label}</a>
+            <NextLink href={navCta.href} onClick={close} className="btn btn-accent rounded-full sm:hidden">{navCta.label}</NextLink>
+          </div>
+        </div>
       )}
     </header>
   );

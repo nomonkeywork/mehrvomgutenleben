@@ -100,7 +100,7 @@ export default function Unternehmen() {
             <SectionHeading id="course-title" title={course.title} intro={course.intro} />
             <Reveal className="mt-10 flex flex-wrap items-center gap-3">
               {course.actions.map((a, i) => (
-                <NextLink key={a.href} href={a.href} className={`btn rounded-full px-7 ${i === 0 ? "btn-accent" : "btn-ghost border-base-content/20 hover:border-base-content/40"}`}>
+                <NextLink key={a.href} href={a.href} className={`btn rounded-full px-7 ${i === 0 ? "btn-accent" : "btn-ghost border-base-content/20 hover:border-secondary hover:bg-secondary"}`}>
                   {a.label}
                 </NextLink>
               ))}

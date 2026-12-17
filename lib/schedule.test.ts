@@ -1,0 +1,42 @@
+// Run: npm test  (Node's built-in runner with native TypeScript type stripping)
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { upcomingDays, isOfferedSlot, formatSlot, berlinDate } from "./schedule.ts";
+
+// Thu 17 Dec 2026, 23:30 UTC = Fri 18 Dec 00:30 in Berlin.
+const lateThursdayUtc = new Date("2026-12-17T23:30:00Z");
+
+test("uses Berlin date, not UTC", () => {
+  assert.equal(berlinDate(lateThursdayUtc), "2026-12-18");
+});
+
+test("starts tomorrow, skips days without hours and closed dates, shows 6 days", () => {
+  const days = upcomingDays(lateThursdayUtc); // Berlin: Fri 18th
+  assert.deepEqual(days.map((d) => d.date), ["2026-12-21", "2026-12-22", "2026-12-23", "2026-12-28", "2026-12-29", "2026-12-30"]);
+  assert.ok(days.every((d) => d.weekday !== 0 && d.weekday !== 6));
+});
+
+test("hourly slots, last one an hour before closing, evening flag from 18:00", () => {
+  const tue = upcomingDays(lateThursdayUtc)[1]; // Di 09:00–20:00
+  assert.equal(tue.slots[0].time, "09:00");
+  assert.equal(tue.slots.at(-1)!.time, "19:00");
+  assert.equal(tue.slots.find((s) => s.time === "18:00")!.evening, true);
+  assert.equal(tue.slots.find((s) => s.time === "17:00")!.evening, false);
+});
+
+test("DST change (29 Mar 2026) keeps calendar dates", () => {
+  const days = upcomingDays(new Date("2026-03-27T10:00:00Z")); // Fri
+  assert.equal(days[0].date, "2026-03-30");
+});
+
+test("server only accepts offered slots", () => {
+  assert.equal(isOfferedSlot("2026-12-21T09:00", lateThursdayUtc), true);
+  assert.equal(isOfferedSlot("2026-12-21T09:30", lateThursdayUtc), false); // not on the grid
+  assert.equal(isOfferedSlot("2026-12-20T10:00", lateThursdayUtc), false); // Sunday
+  assert.equal(isOfferedSlot("2026-12-17T10:00", lateThursdayUtc), false); // past
+  assert.equal(isOfferedSlot("<script>", lateThursdayUtc), false);
+});
+
+test("formats slot in German", () => {
+  assert.equal(formatSlot("2026-12-21T09:00"), "Montag, 21.12.2026, 09:00 Uhr");
+});

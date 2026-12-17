@@ -1,4 +1,3 @@
-import Navbar from "@/components/sections/Navbar";
 import Welcome from "@/components/sections/Welcome";
 import Hero from "@/components/sections/Hero";
 import BenefitsGrid from "@/components/sections/BenefitsGrid";
@@ -8,13 +7,10 @@ import ApproachGrid from "@/components/sections/ApproachGrid";
 import BusinessStats from "@/components/sections/BusinessStats";
 import Testimonials from "@/components/sections/Testimonials";
 import CtaBand from "@/components/sections/CtaBand";
-import Footer from "@/components/sections/Footer";
 
 export default function Home() {
   return (
-    <>
-      <Navbar />
-      <main>
+    <main>
         <Hero />
         <Welcome />
         <BenefitsGrid />
@@ -24,8 +20,6 @@ export default function Home() {
         <BusinessStats />
         <Testimonials />
         <CtaBand />
-      </main>
-      <Footer />
-    </>
+    </main>
   );
 }

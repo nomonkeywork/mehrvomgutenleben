@@ -25,7 +25,7 @@ export const images = {
   cta: { src: imgArme, alt: "" }, // decorative background
 } satisfies Record<string, Img>;
 
-const BOOKING = "https://www.mehrvomgutenleben.de/termin-buchen";
+export const BOOKING = "/termin-buchen#buchen";
 
 export const site = {
   title: "Heilpraktikerin für Psychotherapie, ADHS-Diagnostik und Coaching",
@@ -40,12 +40,14 @@ export const site = {
 
 // In-page anchors; ids live on the section components.
 export const nav: Link[] = [
-  { label: "Über mich", href: "#ueber-mich" },
-  { label: "Online Therapie", href: "#therapie" },
-  { label: "Mein Ansatz", href: "#ansatz" },
-  { label: "Ablauf", href: "#ablauf" },
-  { label: "Für Unternehmen", href: "#unternehmen" },
+  { label: "Online Therapie", href: "/online-therapie" },
+  { label: "Verhaltenstherapie", href: "/online-therapie/verhaltenstherapie" },
+  { label: "ADHS-Therapie", href: "/online-therapie/adhs-therapie" },
+  { label: "Für Unternehmen", href: "/unternehmen" },
+  { label: "Über mich", href: "/ueber-mich" },
 ];
+export const phone: Link = { label: "+49(0) 151 287 798 01", href: "tel:+4915128779801" };
+export const email: Link = { label: "E-Mail schreiben", href: "mailto:meike.schumann@mehrvomgutenleben.de" };
 export const navCta: Link = { label: "Termin buchen", href: BOOKING };
 
 export const hero = {
@@ -53,7 +55,7 @@ export const hero = {
   headline: "„Zu sensibel, zu viel, zu bunt, zu anders\"",
   sub: "- und endlich verstehen, warum.",
   cta: { label: "Kostenloses Kennenlerngespräch", href: BOOKING } satisfies Link,
-  secondary: { label: "Mehr über mich", href: "#ueber-mich" } satisfies Link,
+  secondary: { label: "Mehr über mich", href: "/ueber-mich" } satisfies Link,
 };
 
 export const welcome = {
@@ -76,7 +78,7 @@ export const adhs = {
     "Überweisung an kooperierende Fachärzt:innen für körperliche Untersuchung und ggf. Medikation",
     "Therapeutische Begleitung und Coaching für alltagstaugliche Strategien",
   ],
-  link: { label: "Mehr erfahren", href: "https://www.mehrvomgutenleben.de/online-therapie/adhs-therapie" } satisfies Link,
+  link: { label: "Mehr erfahren", href: "/online-therapie/adhs-therapie" } satisfies Link,
 };
 
 // "Why people switch" equivalent: the 3 ✓ bullets (verbatim) + the "Mein Ansatz" intro as 4th card.
@@ -132,7 +134,7 @@ export const services = {
     { title: "Angst, Depression & Krisen", items: [1, 2, 3] },
     { title: "Selbstwert, Schlaf & Coaching", items: [4, 5] },
   ],
-  link: { label: "Alle Therapie Angebote ansehen", href: "https://www.mehrvomgutenleben.de/online-therapie" } satisfies Link,
+  link: { label: "Alle Therapie Angebote ansehen", href: "/online-therapie" } satisfies Link,
 };
 
 export const approach = {
@@ -158,7 +160,7 @@ export const approach = {
       text: "Optional als Reflexions-Tool für Entscheidungen und Selbstverständnis – wenn du möchtest.",
     },
   ] satisfies Item[],
-  link: { label: "Mehr erfahren", href: "https://www.mehrvomgutenleben.de/online-therapie/verhaltenstherapie" } satisfies Link,
+  link: { label: "Mehr erfahren", href: "/online-therapie/verhaltenstherapie" } satisfies Link,
 };
 
 export const process = {
@@ -190,7 +192,7 @@ export const business = {
     { value: "DE / EN", label: "Englische und deutsche", sub: "Kurssprachen" },
     { value: "✓", label: "Teilnahmebestätigung" },
   ] satisfies Stat[],
-  link: { label: "Zum Kursangebot", href: "https://www.mehrvomgutenleben.de/unternehmen/mhfa-workshops" } satisfies Link,
+  link: { label: "Zum Kursangebot", href: "/unternehmen#kursangebot" } satisfies Link,
 };
 
 export const testimonials = {
@@ -229,18 +231,18 @@ export const footer = {
     {
       title: "FÜR PRIVATPERSONEN",
       links: [
-        { label: "Online Therapie", href: "https://www.mehrvomgutenleben.de/online-therapie" },
-        { label: "Verhaltenstherapie", href: "https://www.mehrvomgutenleben.de/online-therapie/verhaltenstherapie" },
-        { label: "ADHS Therapie", href: "https://www.mehrvomgutenleben.de/online-therapie/adhs-therapie" },
-        { label: "Ablauf & Kosten", href: "#" },
+        { label: "Online Therapie", href: "/online-therapie" },
+        { label: "Verhaltenstherapie", href: "/online-therapie/verhaltenstherapie" },
+        { label: "ADHS Therapie", href: "/online-therapie/adhs-therapie" },
+        { label: "Ablauf & Kosten", href: "/online-therapie#kosten" },
       ],
     },
     {
       title: "FÜR UNTERNEHMEN",
       links: [
-        { label: "Übersicht", href: "#" },
-        { label: "Mental Health Workshops", href: "https://www.mehrvomgutenleben.de/unternehmen/mhfa-workshops" },
-        { label: "Ablauf & Kosten", href: "#" },
+        { label: "Übersicht", href: "/unternehmen" },
+        { label: "Mental Health Workshops", href: "/unternehmen#kursangebot" },
+        { label: "Ablauf & Kosten", href: "/unternehmen#formate" },
       ],
     },
     {
@@ -248,14 +250,14 @@ export const footer = {
       links: [
         { label: "E-Mail schreiben", href: "mailto:meike.schumann@mehrvomgutenleben.de" },
         { label: "+49(0) 151 287 798 01", href: "tel:+4915128779801" },
-        { label: "Über mich", href: "https://www.mehrvomgutenleben.de/ueber-mich" },
+        { label: "Über mich", href: "/ueber-mich" },
         { label: "Termin buchen", href: BOOKING },
       ],
     },
   ] satisfies { title: string; links: Link[] }[],
   legal: [
-    { label: "Impressum", href: "#" },
-    { label: "Datenschutz", href: "#" },
+    { label: "Impressum", href: "/impressum" },
+    { label: "Datenschutz", href: "/datenschutz" },
   ] satisfies Link[],
   copyright: "© 2026 Meike Schumann",
 };

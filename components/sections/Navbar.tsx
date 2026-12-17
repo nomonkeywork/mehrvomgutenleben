@@ -1,24 +1,38 @@
 "use client";
 import { useState } from "react";
-import { nav, navCta, site } from "@/lib/content";
+import NextLink from "next/link";
+import { usePathname } from "next/navigation";
+import { nav, navCta, phone, site } from "@/lib/content";
 
 export default function Navbar() {
   const [open, setOpen] = useState(false);
+  const pathname = usePathname();
   const close = () => setOpen(false);
+  const current = (href: string) => (pathname === href ? "page" : undefined);
 
   return (
-    <header className="sticky top-0 z-50 border-b border-base-300 bg-base-100/85 backdrop-blur">
+    <header className="sticky top-0 z-50 border-b border-base-300 bg-base-100/90 backdrop-blur">
       <nav aria-label="Hauptnavigation" className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-6 px-6">
-        <a href="#" className="whitespace-nowrap text-base font-semibold tracking-tight sm:text-lg" onClick={close}>{site.brand}</a>
+        <NextLink href="/" className="whitespace-nowrap font-display text-lg tracking-tight sm:text-xl" onClick={close}>{site.brand}</NextLink>
 
-        <ul className="hidden items-center gap-7 text-sm lg:flex">
+        <ul className="hidden items-center gap-5 whitespace-nowrap text-sm lg:flex">
           {nav.map((l) => (
-            <li key={l.href}><a href={l.href} className="link link-hover">{l.label}</a></li>
+            <li key={l.href}>
+              {/* Template style: active page gets a solid underline. */}
+              <NextLink
+                href={l.href}
+                aria-current={current(l.href)}
+                className="border-b-2 border-transparent py-1 hover:border-base-300 aria-[current=page]:border-base-content"
+              >
+                {l.label}
+              </NextLink>
+            </li>
           ))}
         </ul>
 
-        <div className="flex items-center gap-2">
-          <a href={navCta.href} className="btn btn-primary btn-sm hidden rounded-full px-5 sm:inline-flex">{navCta.label}</a>
+        <div className="flex items-center gap-3">
+          <a href={phone.href} className="hidden whitespace-nowrap text-sm tabular-nums 2xl:inline">{phone.label}</a>
+          <NextLink href={navCta.href} className="btn btn-primary btn-sm hidden rounded-full px-5 sm:inline-flex">{navCta.label}</NextLink>
           <button
             type="button"
             className="btn btn-ghost btn-sm btn-square lg:hidden"
@@ -37,10 +51,13 @@ export default function Navbar() {
       {open && (
         <ul id="mobile-nav" className="menu w-full border-t border-base-300 px-4 py-3 lg:hidden">
           {nav.map((l) => (
-            <li key={l.href}><a href={l.href} onClick={close} className="py-3 text-base">{l.label}</a></li>
+            <li key={l.href}>
+              <NextLink href={l.href} onClick={close} aria-current={current(l.href)} className="py-3 text-base aria-[current=page]:font-semibold">{l.label}</NextLink>
+            </li>
           ))}
+          <li><a href={phone.href} className="py-3 text-base tabular-nums">{phone.label}</a></li>
           <li className="mt-2 sm:hidden">
-            <a href={navCta.href} className="btn btn-primary rounded-full">{navCta.label}</a>
+            <NextLink href={navCta.href} onClick={close} className="btn btn-primary rounded-full">{navCta.label}</NextLink>
           </li>
         </ul>
       )}

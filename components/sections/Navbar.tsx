@@ -1,6 +1,8 @@
 "use client";
 import { useState } from "react";
 import NextLink from "next/link";
+import Image from "next/image";
+import logo from "@/public/images/logo-brain.png";
 import { usePathname } from "next/navigation";
 import { nav, navCta, phone, site } from "@/lib/content";
 
@@ -13,7 +15,11 @@ export default function Navbar() {
   return (
     <header className="sticky top-0 z-50 border-b border-base-300 bg-base-100/90 backdrop-blur">
       <nav aria-label="Hauptnavigation" className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-6 px-6">
-        <NextLink href="/" className="whitespace-nowrap font-display text-lg tracking-tight sm:text-xl" onClick={close}>{site.brand}</NextLink>
+        <NextLink href="/" className="flex items-center gap-2.5 whitespace-nowrap font-display text-lg tracking-tight sm:text-xl" onClick={close}>
+          {/* Logo from mehrvomgutenleben.de; alt empty because the brand name follows as text. */}
+          <Image src={logo} alt="" priority className="h-8 w-auto sm:h-9" />
+          {site.brand}
+        </NextLink>
 
         <ul className="hidden items-center gap-5 whitespace-nowrap text-sm lg:flex">
           {nav.map((l) => (

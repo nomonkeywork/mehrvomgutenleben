@@ -1,4 +1,6 @@
 import NextLink from "next/link";
+import Image from "next/image";
+import logo from "@/public/images/logo-brain.png";
 import { footer, site } from "@/lib/content";
 import { hoursList } from "@/lib/schedule";
 
@@ -7,7 +9,7 @@ export default function Footer() {
     <footer className="border-t border-base-300 bg-base-200">
       <div className="mx-auto grid max-w-6xl gap-10 px-6 py-16 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1fr_1fr]">
         <div>
-          <p className="font-display text-xl">{site.brand}</p>
+          <p className="flex items-center gap-2.5 font-display text-xl"><Image src={logo} alt="" className="h-9 w-auto" />{site.brand}</p>
           <p className="mt-3 max-w-xs text-sm leading-relaxed text-base-content/70">{site.description}</p>
         </div>
         {footer.columns.map((c) => (

@@ -23,8 +23,9 @@ export default function Hero() {
 
   return (
     // Template Team-page lead: full-bleed photo, copy over its empty left side. Below lg the photo stacks on top.
+    // On lg the photo is at most one screen tall so the whole figure (feet in the sand) shows on load.
     <section ref={ref} className="relative overflow-hidden bg-base-100" aria-labelledby="hero-title">
-      <div data-hero="image" data-anim className="relative aspect-[4/3] sm:aspect-[16/9] lg:absolute lg:inset-0 lg:aspect-auto">
+      <div data-hero="image" data-anim className="relative aspect-[4/3] sm:aspect-[16/9] lg:absolute lg:inset-x-0 lg:top-0 lg:aspect-auto lg:h-[min(100%,100svh)]">
         <Image
           src={images.lead.src}
           alt={images.lead.alt}
@@ -32,7 +33,7 @@ export default function Hero() {
           priority
           placeholder="blur"
           sizes="100vw"
-          className="object-cover object-[85%_center] sm:object-[80%_center]"
+          className="object-cover object-[85%_center] sm:object-[80%_center] lg:object-[80%_85%]"
         />
         {/* Softens the sand behind the copy so body text keeps its contrast. */}
         <div aria-hidden className="absolute inset-0 hidden bg-linear-to-r from-base-100/75 via-base-100/30 to-transparent lg:block" />

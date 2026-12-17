@@ -51,7 +51,6 @@ export default function Navbar() {
         </ul>
 
         <div className="flex items-center gap-3">
-          <a href={phone.href} className="hidden whitespace-nowrap text-sm tabular-nums 2xl:inline">{phone.label}</a>
           <NextLink href={navCta.href} className="btn btn-accent btn-sm hidden rounded-full px-5 sm:inline-flex">{navCta.label}</NextLink>
           <button
             type="button"

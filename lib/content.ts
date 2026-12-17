@@ -6,6 +6,7 @@ import imgAnsatz from "@/public/images/meike-ansatz.jpg";
 import imgHunde from "@/public/images/meike-hunde.jpg";
 import imgBank from "@/public/images/meike-bank.jpg";
 import imgArme from "@/public/images/meike-arme.jpg";
+import imgStrand from "@/public/images/meike-strand.jpg";
 
 export type Link = { label: string; href: string };
 export type Item = { title: string; text: string };
@@ -20,6 +21,7 @@ export const images = {
   approach: { src: imgAnsatz, alt: "Meike Schumann steht auf einem Felsen am Meer und blickt in die Ferne" },
   testimonials: { src: imgHunde, alt: "Meike Schumann mit zwei Hunden am Strand" },
   business: { src: imgBank, alt: "Meike Schumann sitzt auf einer Holzbank" },
+  process: { src: imgStrand, alt: "Meike Schumann reißt am Strand die Arme in die Höhe" },
   cta: { src: imgArme, alt: "" }, // decorative background
 } satisfies Record<string, Img>;
 

@@ -6,7 +6,7 @@ import imgAnsatz from "@/public/images/meike-ansatz.jpg";
 import imgHunde from "@/public/images/meike-hunde.jpg";
 import imgBank from "@/public/images/meike-bank.jpg";
 import imgArme from "@/public/images/meike-arme.jpg";
-import imgStrand from "@/public/images/meike-strand.jpg";
+import imgLead from "@/public/images/meike-lead.jpg";
 
 export type Link = { label: string; href: string };
 export type Item = { title: string; text: string };
@@ -16,12 +16,13 @@ export type Img = { src: StaticImageData; alt: string };
 
 // Photos from mehrvomgutenleben.de, used with the client's permission.
 export const images = {
+  lead: { src: imgLead, alt: "Meike Schumann reißt am Strand die Arme in die Höhe" },
   hero: { src: imgHero, alt: "Meike Schumann sitzt lächelnd auf einem Felsen am Strand" },
   portrait: { src: imgPortrait, alt: "Porträt von Meike Schumann vor einer hellen Wand" },
   approach: { src: imgAnsatz, alt: "Meike Schumann steht auf einem Felsen am Meer und blickt in die Ferne" },
   testimonials: { src: imgHunde, alt: "Meike Schumann mit zwei Hunden am Strand" },
   business: { src: imgBank, alt: "Meike Schumann sitzt auf einer Holzbank" },
-  process: { src: imgStrand, alt: "Meike Schumann reißt am Strand die Arme in die Höhe" },
+  process: { src: imgHero, alt: "Meike Schumann sitzt lächelnd auf einem Felsen am Strand" },
   cta: { src: imgArme, alt: "" }, // decorative background
 } satisfies Record<string, Img>;
 

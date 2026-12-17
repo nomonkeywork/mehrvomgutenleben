@@ -31,7 +31,7 @@ export default function ProcessSteps() {
               alt={images.process.alt}
               placeholder="blur"
               sizes="(min-width: 768px) 40vw, 100vw"
-              className="aspect-[4/3] w-full rounded-box object-cover object-[center_70%]"
+              className="aspect-[4/3] w-full rounded-box object-cover object-[center_25%]"
             />
           </Reveal>
         </div>

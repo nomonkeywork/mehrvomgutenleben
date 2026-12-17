@@ -72,5 +72,6 @@ section[id] {
 
 /* Long German compounds ("Kennenlerngespräch") don't fit narrow screens at display sizes: hyphenate there only. */
 @media (width < 40rem) {
-  h1, h2, h3 { hyphens: auto; overflow-wrap: break-word; }
+  /* Only long compounds (14+ letters) may split, so "Termine" or "Depression" stay whole. */
+  h1, h2, h3 { hyphens: auto; hyphenate-limit-chars: 14 6 6; overflow-wrap: break-word; }
 }

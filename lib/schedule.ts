@@ -15,8 +15,11 @@ export const weeklyHours: ([start: string, end: string] | null)[] = [
   null, // Sa
 ];
 
-// Holidays / vacation (YYYY-MM-DD). shortcut: placeholder list, maintained by hand.
+// Holidays / vacation (YYYY-MM-DD). Placeholder defaults; Meike maintains both in the CMS (Leistungen & Sprechzeiten).
 export const closedDates = ["2026-12-24", "2026-12-25", "2026-12-26", "2026-12-31", "2027-01-01"];
+
+export type Hours = { weeklyHours: ([start: string, end: string] | null)[]; closedDates: string[] };
+const defaultHours: Hours = { weeklyHours, closedDates };
 
 export const SLOT_STEP_MIN = 60; // one request slot per hour
 export const LAST_START_BEFORE_END_MIN = 60; // last slot starts an hour before closing
@@ -52,7 +55,7 @@ export const services: Service[] = [
   { id: "coaching-im-flow", group: "unternehmen", title: "Coaching im Flow — Zusatzmodul", text: "Workshop mit bekannten Musikern", duration: "1 Std. 30 Min.", needsSlot: false },
 ];
 
-export const serviceById = (id: string) => services.find((s) => s.id === id);
+export const serviceById = (id: string, list: Service[] = services) => list.find((s) => s.id === id);
 
 export type Slot = { id: string; time: string; evening: boolean };
 export type Day = { date: string; weekday: number; slots: Slot[] };
@@ -66,16 +69,16 @@ export function berlinDate(now: Date): string {
 }
 
 /** Request slots for the next DAYS_SHOWN working days, starting tomorrow (Berlin time). */
-export function upcomingDays(now: Date): Day[] {
+export function upcomingDays(now: Date, h: Hours = defaultHours): Day[] {
   const [y, m, d] = berlinDate(now).split("-").map(Number);
   const days: Day[] = [];
   // Noon UTC keeps the calendar date stable across DST changes.
   for (let i = 1; days.length < DAYS_SHOWN && i <= 21; i++) {
     const day = new Date(Date.UTC(y, m - 1, d + i, 12));
     const weekday = day.getUTCDay();
-    const hours = weeklyHours[weekday];
+    const hours = h.weeklyHours[weekday];
     const date = day.toISOString().slice(0, 10);
-    if (!hours || closedDates.includes(date)) continue;
+    if (!hours || h.closedDates.includes(date)) continue;
     const slots: Slot[] = [];
     for (let t = toMin(hours[0]); t <= toMin(hours[1]) - LAST_START_BEFORE_END_MIN; t += SLOT_STEP_MIN) {
       const time = toTime(t);
@@ -87,8 +90,8 @@ export function upcomingDays(now: Date): Day[] {
 }
 
 /** Server-side check. Also accepts yesterday's list so a request sent just after midnight still validates. */
-export function isOfferedSlot(id: string, now: Date): boolean {
-  const lists = [upcomingDays(now), upcomingDays(new Date(now.getTime() - 24 * 3600 * 1000))];
+export function isOfferedSlot(id: string, now: Date, h: Hours = defaultHours): boolean {
+  const lists = [upcomingDays(now, h), upcomingDays(new Date(now.getTime() - 24 * 3600 * 1000), h)];
   return lists.some((days) => days.some((d) => d.slots.some((s) => s.id === id)));
 }
 
@@ -104,9 +107,9 @@ export function formatSlot(id: string): string {
 export const shortDate = (date: string) => `${date.slice(8, 10)}.${date.slice(5, 7)}.`;
 
 /** Weekly hours for display: [{ day: "Mo", hours: "09:00–18:00 Uhr" }, …], Monday first. */
-export const hoursList = () =>
+export const hoursList = (hours: Hours = defaultHours) =>
   [1, 2, 3, 4, 5, 6, 0].map((wd) => {
-    const h = weeklyHours[wd];
+    const h = hours.weeklyHours[wd];
     return { weekday: wd, day: WEEKDAY_SHORT[wd], hours: h ? `${h[0]}–${h[1]} Uhr` : "geschlossen", range: h };
   });
 

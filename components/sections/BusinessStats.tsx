@@ -4,10 +4,10 @@ import Image from "next/image";
 import { gsap, useGSAP, reducedMotion } from "@/lib/gsap";
 import SectionHeading from "@/components/ui/SectionHeading";
 import Reveal from "@/components/ui/Reveal";
-import { business, images } from "@/lib/content";
+import type { business as Business, Img } from "@/lib/content";
 
 // The template's financing band: 4 figures in a row, divider lines draw in on scroll.
-export default function BusinessStats() {
+export default function BusinessStats({ business, image }: { business: typeof Business; image: Img }) {
   const ref = useRef<HTMLDListElement>(null);
   useGSAP(
     () => {
@@ -25,8 +25,8 @@ export default function BusinessStats() {
         <div className="grid items-center gap-12 lg:grid-cols-[5fr_7fr] lg:gap-16">
           <Reveal>
             <Image
-              src={images.business.src}
-              alt={images.business.alt}
+              src={image.src}
+              alt={image.alt}
               placeholder="blur"
               sizes="(min-width: 1024px) 40vw, 100vw"
               className="aspect-[4/5] w-full rounded-box object-cover"

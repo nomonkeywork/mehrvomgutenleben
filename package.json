@@ -2,20 +2,32 @@
   "name": "mehrvomgutenleben",
   "version": "0.1.0",
   "private": true,
+  "type": "module",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "node --test lib/"
+    "test": "node --test lib/ cms/",
+    "payload": "NODE_OPTIONS='--no-deprecation --import ./scripts/cli-assets.mjs' payload",
+    "generate:importmap": "npm run payload -- generate:importmap",
+    "seed": "npm run payload -- run scripts/seed.ts",
+    "vercel-build": "if [ -n \"$DATABASE_URL\" ]; then npm run payload -- migrate; fi && npm run build"
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",
+    "@payloadcms/db-postgres": "^3.97.0",
+    "@payloadcms/next": "^3.97.0",
+    "@payloadcms/storage-vercel-blob": "^3.97.0",
+    "@payloadcms/ui": "^3.97.0",
     "daisyui": "^5.8.3",
+    "graphql": "^16.15.0",
     "gsap": "^3.15.1",
     "next": "16.5.3",
+    "payload": "^3.97.0",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "sharp": "^0.35.6"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",

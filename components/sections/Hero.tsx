@@ -2,10 +2,12 @@
 import { useRef } from "react";
 import Image from "next/image";
 import { gsap, useGSAP, reducedMotion } from "@/lib/gsap";
-import { hero, site, images } from "@/lib/content";
+import type { hero as Hero_, site as Site, Img } from "@/lib/content";
+import type { picker as Picker } from "@/lib/content/termin-buchen";
+import type { Hours } from "@/lib/schedule";
 import NextSlotsPicker from "@/components/booking/NextSlotsPicker";
 
-export default function Hero() {
+export default function Hero({ hero, site, image, picker, hours }: { hero: typeof Hero_; site: typeof Site; image: Img; picker: typeof Picker; hours: Hours }) {
   const ref = useRef<HTMLElement>(null);
   useGSAP(
     () => {
@@ -27,8 +29,8 @@ export default function Hero() {
     <section ref={ref} className="relative overflow-hidden bg-base-100" aria-labelledby="hero-title">
       <div data-hero="image" data-anim className="relative aspect-[4/3] sm:aspect-[16/9] lg:absolute lg:inset-x-0 lg:top-0 lg:aspect-auto lg:h-[min(100%,100svh)]">
         <Image
-          src={images.lead.src}
-          alt={images.lead.alt}
+          src={image.src}
+          alt={image.alt}
           fill
           priority
           placeholder="blur"
@@ -55,7 +57,7 @@ export default function Hero() {
           <p className="mt-4 text-sm text-base-content/70">{site.ctaNote.replace("*", "")}</p>
         </div>
         <div data-hero="picker" data-anim className="mt-10 w-full max-w-[25rem]">
-          <NextSlotsPicker />
+          <NextSlotsPicker copy={picker} hours={hours} />
         </div>
       </div>
     </section>

@@ -2,14 +2,16 @@
 import { Suspense, use, useState } from "react";
 import { browser } from "react-dom";
 import NextLink from "next/link";
-import { picker as copy } from "@/lib/content/termin-buchen";
-import { WEEKDAY_SHORT, formatSlot, shortDate, upcomingDays, type Slot } from "@/lib/schedule";
+import type { picker } from "@/lib/content/termin-buchen";
+import { WEEKDAY_SHORT, formatSlot, shortDate, upcomingDays, type Hours, type Slot } from "@/lib/schedule";
+
+type Props = { copy: typeof picker; hours: Hours };
 
 /** Four times spread over the day, ending with the latest (evening) one, like the template widget. */
 const spread = (slots: Slot[]) => [...new Set([0, Math.round((slots.length - 1) / 3), Math.round((2 * (slots.length - 1)) / 3), slots.length - 1])].map((i) => slots[i]);
 
 /** Template hero widget "Next free appointments", pre-filling the booking form. */
-export default function NextSlotsPicker() {
+export default function NextSlotsPicker({ copy, hours }: Props) {
   return (
     <div className="rounded-box border border-base-300 bg-base-100 p-6 shadow-xl">
       <div className="flex items-baseline justify-between gap-4">
@@ -17,15 +19,15 @@ export default function NextSlotsPicker() {
         <p className="text-xs font-semibold uppercase tracking-[0.15em] text-base-content/60">{copy.label}</p>
       </div>
       <Suspense fallback={<div className="h-56" />}>
-        <Picker />
+        <Picker copy={copy} hours={hours} />
       </Suspense>
     </div>
   );
 }
 
-function Picker() {
+function Picker({ copy, hours }: Props) {
   use(browser("Termine hängen vom heutigen Datum ab."));
-  const [days] = useState(() => upcomingDays(new Date()).slice(0, 5));
+  const [days] = useState(() => upcomingDays(new Date(), hours).slice(0, 5));
   const [dayIdx, setDayIdx] = useState(0);
   const times = spread(days[dayIdx].slots);
   const [slot, setSlot] = useState(times.at(-1)!.id);

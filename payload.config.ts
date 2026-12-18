@@ -1,0 +1,55 @@
+import path from "path";
+import { fileURLToPath } from "url";
+import { postgresAdapter } from "@payloadcms/db-postgres";
+import { vercelBlobStorage } from "@payloadcms/storage-vercel-blob";
+import { buildConfig } from "payload";
+import { de } from "payload/i18n/de";
+import sharp from "sharp";
+import { Media } from "./cms/collections/Media";
+import { Users } from "./cms/collections/Users";
+import { globals } from "./cms/globals";
+import { seedAdmin } from "./cms/seedAdmin";
+
+const dirname = path.dirname(fileURLToPath(import.meta.url));
+// Never sign login tokens with an empty secret. Without a database the site renders its built-in content and Payload never starts.
+if (process.env.DATABASE_URL && !process.env.PAYLOAD_SECRET) throw new Error("PAYLOAD_SECRET is not set");
+const https = (host?: string) => (host ? `https://${host}` : undefined);
+// Cookie logins are only accepted from these origins (CSRF); the API answers only them (CORS).
+const origins = [
+  process.env.NEXT_PUBLIC_SERVER_URL,
+  https(process.env.VERCEL_PROJECT_PRODUCTION_URL),
+  https(process.env.VERCEL_BRANCH_URL),
+  https(process.env.VERCEL_URL),
+  process.env.NODE_ENV === "production" ? undefined : "http://localhost:3000",
+].filter((o): o is string => Boolean(o));
+
+export default buildConfig({
+  admin: {
+    user: Users.slug,
+    meta: { titleSuffix: " – Mehr vom guten Leben" },
+    importMap: { baseDir: path.resolve(dirname) },
+  },
+  i18n: { supportedLanguages: { de }, fallbackLanguage: "de" },
+  collections: [Media, Users],
+  globals,
+  secret: process.env.PAYLOAD_SECRET || "",
+  typescript: { autoGenerate: false },
+  db: postgresAdapter({
+    pool: { connectionString: process.env.DATABASE_URL || "" },
+    // dev pushes schema changes directly; production applies migrations (npm run vercel-build)
+    push: process.env.PAYLOAD_DB_PUSH !== "false",
+  }),
+  sharp,
+  cors: origins,
+  csrf: origins,
+  onInit: seedAdmin,
+  plugins: [
+    vercelBlobStorage({
+      // without a token (local dev) uploads go to ./media
+      enabled: Boolean(process.env.BLOB_READ_WRITE_TOKEN),
+      alwaysInsertFields: true,
+      collections: { media: true },
+      token: process.env.BLOB_READ_WRITE_TOKEN,
+    }),
+  ],
+});

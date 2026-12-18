@@ -4,10 +4,10 @@ import Image from "next/image";
 import { gsap, useGSAP, reducedMotion } from "@/lib/gsap";
 import SectionHeading from "@/components/ui/SectionHeading";
 import Reveal from "@/components/ui/Reveal";
-import { process as steps, images } from "@/lib/content";
+import type { process, Img } from "@/lib/content";
 
 // Replaces the template's hours table: one row per step, with a bar that fills on scroll.
-export default function ProcessSteps() {
+export default function ProcessSteps({ steps, image }: { steps: typeof process; image: Img }) {
   const ref = useRef<HTMLOListElement>(null);
   useGSAP(
     () => {
@@ -27,8 +27,8 @@ export default function ProcessSteps() {
           <SectionHeading id="process-title" eyebrow={steps.eyebrow} title={steps.title} intro={steps.intro} />
           <Reveal>
             <Image
-              src={images.process.src}
-              alt={images.process.alt}
+              src={image.src}
+              alt={image.alt}
               placeholder="blur"
               sizes="(min-width: 768px) 40vw, 100vw"
               className="aspect-[4/3] w-full rounded-box object-cover object-[center_25%]"

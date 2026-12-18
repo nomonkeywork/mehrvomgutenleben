@@ -4,7 +4,7 @@ import NextLink from "next/link";
 import Image from "next/image";
 import logo from "@/public/images/logo-brain.png";
 import { usePathname } from "next/navigation";
-import { nav, navCta, phone, site } from "@/lib/content";
+import type { Link } from "@/lib/content";
 
 // Template (QR menu) tab pills; active page filled.
 const pill =
@@ -17,7 +17,7 @@ const subscribe = (cb: () => void) => {
 };
 const scrolledPast = () => scrollY > 8;
 
-export default function Navbar() {
+export default function Navbar({ nav, navCta, phone, brand }: { nav: Link[]; navCta: Link; phone: Link; brand: string }) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
   const scrolled = useSyncExternalStore(subscribe, scrolledPast, () => false);
@@ -36,7 +36,7 @@ export default function Navbar() {
         <NextLink href="/" className="flex items-center gap-2.5 whitespace-nowrap font-display text-lg tracking-tight sm:text-xl" onClick={close}>
           {/* Logo from mehrvomgutenleben.de; alt empty because the brand name follows as text. */}
           <Image src={logo} alt="" priority className="h-8 w-auto sm:h-9" />
-          {site.brand}
+          {brand}
         </NextLink>
 
         {/* Five pills need ~700px: only beside brand + CTA from xl, hamburger below. */}

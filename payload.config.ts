@@ -50,7 +50,9 @@ export default buildConfig({
   secret: process.env.PAYLOAD_SECRET || "",
   typescript: { autoGenerate: false },
   db: postgresAdapter({
-    pool: { connectionString: process.env.DATABASE_URL || "" },
+    // pg treats sslmode=require (set by the Prisma Postgres integration) as verify-full and warns that this changes
+    // in pg 9; stating verify-full keeps today's behaviour (certificate checked) and silences the warning
+    pool: { connectionString: (process.env.DATABASE_URL || "").replace(/([?&]sslmode=)(prefer|require|verify-ca)\b/, "$1verify-full") },
     // dev pushes schema changes directly; production applies migrations (npm run vercel-build)
     push: process.env.PAYLOAD_DB_PUSH !== "false",
   }),

@@ -15,7 +15,7 @@ export const impressum: LegalSection[] = [
   },
   { title: "Gerichtsstand", lines: ["ist das Amtsgericht Burgwedel"] },
   { title: "Verbraucherstreitbeilegung/Universalschlichtungsstelle", lines: ["Wir sind nicht bereit oder verpflichtet, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen."] },
-  { title: "Gestaltung", lines: ["nomonkey.work AB", "Frederick Kuhrt", "Website:", "nomonkey.work AB"] },
+  { title: "Gestaltung", lines: ["nomonkey.work AB", "Frederick Kuhrt"] },
 ];
 
 export const datenschutz: string[] = [

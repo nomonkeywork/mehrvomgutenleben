@@ -8,6 +8,7 @@ import * as u from "@/lib/content/unternehmen";
 import * as m from "@/lib/content/ueber-mich";
 import { booking, page, picker } from "@/lib/content/termin-buchen";
 import { datenschutz, impressum } from "@/lib/content/legal";
+import { EMAIL_INFO, emails, PLACEHOLDERS, type EmailKey } from "@/lib/content/emails";
 import { closedDates, services as bookingServices, WEEKDAY_LONG, weeklyHours } from "@/lib/schedule";
 import { icloudUrl } from "@/lib/blockedCalendar";
 import { colors, FONTS, isColor, RADII, theme } from "@/lib/theme";
@@ -38,6 +39,9 @@ const COLOR_LABELS: Record<keyof typeof colors, [string, string?]> = {
 };
 const fontOptions = Object.entries(FONTS).map(([value, label]) => ({ value, label }));
 const radiusOptions = Object.entries(RADII).map(([value, label]) => ({ value, label: `${label} (${value})` }));
+
+const EMAIL_KEYS = Object.keys(EMAIL_INFO) as EmailKey[];
+const BUTTON_TARGET = { manage: "Führt zur Seite, auf der die Person den Termin ändern oder absagen kann (ohne Anmeldung).", rebook: "Führt zur Terminbuchung.", admin: "Führt zur Anfrage im Admin." };
 
 const COMMON = { "meta.title": { admin: { description: "Titel im Browser-Tab und bei Google" } } };
 
@@ -146,6 +150,27 @@ export const registry = {
             "Jeder Termin in diesem Kalender blockiert die Zeit auf der Website (Aktualisierung etwa alle 5 Minuten, nach „Veröffentlichen“). Einrichten: in der Kalender-App einen eigenen iCloud-Kalender, z. B. „Praxis blockiert“, anlegen; Mac: Rechtsklick auf den Kalender → Kalender teilen → „Öffentlicher Kalender“ anhaken, Link kopieren; iPhone: Kalender → (i) neben dem Kalender → „Öffentlicher Kalender“ → Link teilen. Der Link ist für jeden lesbar, der ihn kennt: dort nur „blockiert“ eintragen, keine Namen. Leer lassen = aus.",
         },
       },
+    },
+  },
+  emails: {
+    label: "E-Mail-Vorlagen",
+    description:
+      "Alle E-Mails rund um Terminanfragen, in der Reihenfolge des Ablaufs. Platzhalter in geschweiften Klammern werden beim Versand gefüllt, **fett** und Zeilenumbrüche gehen auch. Rechts die Vorschau mit Beispieldaten. Empfänger, Blindkopie und Testmodus: unter „E-Mail-Einstellungen“.",
+    path: "/email-vorschau/anfrage",
+    defaults: emails,
+    tabs: { allgemein: "Allgemein", ...Object.fromEntries(EMAIL_KEYS.map((k) => [k, EMAIL_INFO[k].tab])) },
+    tabPaths: Object.fromEntries(EMAIL_KEYS.map((k) => [k, `/email-vorschau/${k}`])),
+    overrides: {
+      "allgemein.signatur": { type: "textarea", label: "Gruß", admin: { rows: 3, description: "Unter jeder E-Mail an Personen (nicht an dich)." } },
+      "allgemein.hinweis": { type: "textarea", label: "Hinweis ganz unten", admin: { rows: 2, description: "Kleingedruckt unter jeder E-Mail an Personen: warum sie diese E-Mail bekommen." } },
+      ...Object.fromEntries(
+        EMAIL_KEYS.flatMap((k) => [
+          [`${k}.betreff`, { label: "Betreff", admin: { description: `Wann: ${EMAIL_INFO[k].when} Platzhalter: ${PLACEHOLDERS}.` } }],
+          [`${k}.ueberschrift`, { label: "Überschrift" }],
+          [`${k}.text`, { type: "textarea", label: "Text", admin: { rows: 10 } }],
+          [`${k}.button`, { label: "Button", admin: { description: `${BUTTON_TARGET[EMAIL_INFO[k].link]} Leer = kein Button.` } }],
+        ]),
+      ),
     },
   },
   rechtliches: {

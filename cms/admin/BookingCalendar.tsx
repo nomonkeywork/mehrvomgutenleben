@@ -9,7 +9,7 @@ import { WEEKDAY_SHORT, berlinDate, formatSlot, shortDate, type Block } from "@/
 // Above the "Terminanfragen" list: open requests to accept/decline, and a week calendar with
 // Sprechzeiten (grey = closed), confirmed (green) and requested (amber) appointments, and times blocked in iCloud (striped).
 
-type Booking = { id: number; status: "angefragt" | "bestaetigt" | "abgelehnt"; slot?: string | null; minutes?: number | null; service?: string | null; name?: string; email?: string };
+type Booking = { id: number; status: "angefragt" | "bestaetigt" | "abgelehnt" | "storniert"; slot?: string | null; minutes?: number | null; service?: string | null; name?: string; email?: string };
 type Termine = { hours?: { start?: string; end?: string }[]; closedDates?: { value?: string }[] };
 
 const toMin = (t?: string) => (t ? Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5)) : NaN);
@@ -53,7 +53,7 @@ function Calendar() {
     try {
       const [t, w, o, ic] = await Promise.all([
         api<Termine>("/globals/termine?depth=0"),
-        api<{ docs: Booking[] }>(query({ "[slot][greater_than_equal]": `${week}T00:00`, "[slot][less_than]": `${addDays(week, 7)}T00:00`, "[status][not_equals]": "abgelehnt" })),
+        api<{ docs: Booking[] }>(query({ "[slot][greater_than_equal]": `${week}T00:00`, "[slot][less_than]": `${addDays(week, 7)}T00:00`, "[status][in]": "angefragt,bestaetigt" })),
         api<{ docs: Booking[] }>(query({ "[status][equals]": "angefragt" }, "&sort=slot")),
         // optional extra: without a calendar link (or if iCloud is down) the rest still loads
         api<{ blocks: Block[] }>("/kalender/blockiert").catch(() => ({ blocks: [] })),
@@ -73,7 +73,7 @@ function Calendar() {
     setBusy(b.id);
     try {
       await api(`/bookings/${b.id}`, { method: "PATCH", body: JSON.stringify({ status }) });
-      toast.success(status === "bestaetigt" ? "Termin bestätigt – auf der Website jetzt belegt." : "Anfrage abgelehnt.");
+      toast.success(status === "bestaetigt" ? "Termin bestätigt – auf der Website jetzt belegt, Bestätigung per E-Mail verschickt." : "Anfrage abgelehnt – Absage per E-Mail verschickt.");
       await load();
       router.refresh(); // the list below
     } catch (e) {

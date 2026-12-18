@@ -7,6 +7,8 @@ import * as migration_20261218_150005_blocked_calendar from './20261218_150005_b
 import * as migration_20261218_153026_impressum_sections from './20261218_153026_impressum_sections';
 import * as migration_20261218_153801_social_posts from './20261218_153801_social_posts';
 import * as migration_20261218_164946_instagram from './20261218_164946_instagram';
+import * as migration_20261218_171035_booking_emails from './20261218_171035_booking_emails';
+import * as migration_20261218_171530_mail_active from './20261218_171530_mail_active';
 
 export const migrations = [
   {
@@ -52,6 +54,16 @@ export const migrations = [
   {
     up: migration_20261218_164946_instagram.up,
     down: migration_20261218_164946_instagram.down,
-    name: '20261218_164946_instagram'
+    name: '20261218_164946_instagram',
+  },
+  {
+    up: migration_20261218_171035_booking_emails.up,
+    down: migration_20261218_171035_booking_emails.down,
+    name: '20261218_171035_booking_emails',
+  },
+  {
+    up: migration_20261218_171530_mail_active.up,
+    down: migration_20261218_171530_mail_active.down,
+    name: '20261218_171530_mail_active'
   },
 ];

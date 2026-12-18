@@ -1,6 +1,7 @@
 import path from "path";
 import { fileURLToPath } from "url";
 import { postgresAdapter } from "@payloadcms/db-postgres";
+import { resendAdapter } from "@payloadcms/email-resend";
 import { vercelBlobStorage } from "@payloadcms/storage-vercel-blob";
 import { buildConfig } from "payload";
 import { de } from "payload/i18n/de";
@@ -22,6 +23,9 @@ const origins = [
   https(process.env.VERCEL_URL),
   process.env.NODE_ENV === "production" ? undefined : "http://localhost:3000",
 ].filter((o): o is string => Boolean(o));
+
+// Password-reset mails go out via Resend, from the booking sender's address (its domain is verified there).
+const fromAddress = process.env.BOOKING_FROM_EMAIL?.match(/<([^>]+)>/)?.[1] ?? process.env.BOOKING_FROM_EMAIL;
 
 export default buildConfig({
   admin: {
@@ -50,6 +54,10 @@ export default buildConfig({
   cors: origins,
   csrf: origins,
   onInit: seedAdmin,
+  // without a key (local dev) Payload writes mails to the console
+  email: process.env.RESEND_API_KEY && fromAddress
+    ? resendAdapter({ apiKey: process.env.RESEND_API_KEY, defaultFromAddress: fromAddress, defaultFromName: "Mehr vom guten Leben" })
+    : undefined,
   plugins: [
     vercelBlobStorage({
       // without a token (local dev) uploads go to ./media

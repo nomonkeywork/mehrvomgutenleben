@@ -2,9 +2,10 @@ import type { CollectionConfig, FieldHook } from "payload";
 import { adminField, admins, adminsOrSelf, isAdmin } from "../access";
 
 /** Only admins hand out roles; everyone keeps "user". The seed (context.internal) creates the first admin. */
-const protectRoles: FieldHook = ({ req, value, context }) => {
+const protectRoles: FieldHook = ({ req, value, context, operation, originalDoc }) => {
   if (context?.internal || isAdmin(req.user as { roles?: string[] })) return Array.from(new Set([...(value ?? []), "user"]));
-  return ["user"];
+  // Anyone else keeps the roles they have. A password reset runs without a logged-in user and must not demote an admin.
+  return operation === "update" && Array.isArray(originalDoc?.roles) ? originalDoc.roles : ["user"];
 };
 
 export const Users: CollectionConfig = {

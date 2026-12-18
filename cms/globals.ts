@@ -18,7 +18,7 @@ const withTabPaths = (tabs: Tab[], e: E): Tab[] =>
     return path ? { ...tab, fields: [field, ...tab.fields] } : tab;
   });
 
-const GENERAL = new Set(["website", "design", "bilder", "termine", "rechtliches"]);
+const GENERAL = new Set(["website", "design", "bilder", "termine", "emails", "rechtliches"]);
 
 // Pages first: that is what gets edited most (also the order in the menu and on the dashboard).
 export const globals: GlobalConfig[] = [...slugs.filter((s) => !GENERAL.has(s)), ...slugs.filter((s) => GENERAL.has(s))].map((slug) => {
@@ -29,7 +29,7 @@ export const globals: GlobalConfig[] = [...slugs.filter((s) => !GENERAL.has(s)),
     admin: {
       description: e.description,
       // Sprechzeiten sit next to the Terminanfragen (collection), so bookings are managed in one place
-      group: slug === "termine" ? "Termine" : GENERAL.has(slug) ? "Allgemein" : "Seiten",
+      group: slug === "termine" || slug === "emails" ? "Termine" : GENERAL.has(slug) ? "Allgemein" : "Seiten",
       // side-by-side preview of the page this content appears on; drafts autosave into it
       // a string, not a function: Payload re-requests function URLs after every (auto)save, which would undo PreviewPath
       livePreview: { url: previewUrl(e.path) },

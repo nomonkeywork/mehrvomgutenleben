@@ -1,7 +1,9 @@
-import { APIError, type CollectionBeforeChangeHook, type CollectionConfig } from "payload";
+import { APIError, type CollectionAfterChangeHook, type CollectionBeforeChangeHook, type CollectionConfig } from "payload";
 import { formatSlot } from "@/lib/schedule";
 import { admins } from "../access";
 import { revalidateContent } from "../revalidate";
+import { sendBookingMail, type MailBooking } from "../mail";
+import type { EmailKey } from "@/lib/content/emails";
 
 const SLOT_RE = /^\d{4}-\d{2}-\d{2}T([01]\d|2[0-3]):[0-5]\d$/;
 const toMin = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
@@ -28,6 +30,28 @@ const beforeChange: CollectionBeforeChangeHook = async ({ data, originalDoc, req
   return data;
 };
 
+/**
+ * E-mails on every step (texts: E-Mail-Vorlagen). Who changed the booking comes from the context:
+ * "website" = booking form, "kunde" = the person via the link in their mail (app/api/booking/[token]), none = admin.
+ */
+const mailOnChange: CollectionAfterChangeHook = async ({ doc, previousDoc, operation, req, context }) => {
+  if (context.mailed) return doc;
+  const before = (previousDoc ?? {}) as Booking;
+  const moved = operation === "update" && (doc.slot ?? "") !== (before.slot ?? "");
+  const oldSlot = moved && before.slot ? formatSlot(before.slot) : "";
+  let keys: EmailKey[] = [];
+  if (operation === "create") keys = context.source === "website" ? ["anfrage", "anfrageAdmin"] : [];
+  else if (context.source === "kunde") keys = doc.status === "storniert" ? ["storniert", "storniertAdmin"] : moved ? ["aenderung", "aenderungAdmin"] : [];
+  else if (doc.status !== before.status) keys = doc.status === "bestaetigt" ? ["bestaetigt"] : doc.status === "abgelehnt" ? ["abgesagt"] : [];
+  else if (doc.status === "bestaetigt" && moved) keys = ["verschoben"];
+  if (!keys.length) return doc;
+  const lines: string[] = [];
+  for (const k of keys) lines.push(await sendBookingMail(req.payload, k, doc as MailBooking, oldSlot));
+  const verlauf = [doc.verlauf, ...lines].filter(Boolean).join("\n");
+  await req.payload.update({ collection: "bookings", id: doc.id, data: { verlauf }, context: { mailed: true }, req, overrideAccess: true });
+  return { ...doc, verlauf }; // so the admin form shows the new lines right away
+};
+
 /** Requests from the booking form (app/api/booking). Only confirmed ones block time on the website. */
 export const Bookings: CollectionConfig = {
   slug: "bookings",
@@ -38,12 +62,12 @@ export const Bookings: CollectionConfig = {
     useAsTitle: "title",
     defaultColumns: ["title", "status", "email", "createdAt"],
     listSearchableFields: ["name", "email", "title"],
-    description: "Anfragen aus dem Buchungsformular. Erst „Bestätigt“ blockiert die Zeit auf der Website.",
+    description: "Anfragen aus dem Buchungsformular. Erst „Bestätigt“ blockiert die Zeit auf der Website. Bestätigen, Ablehnen und Verschieben schickt der Person automatisch eine E-Mail.",
     components: { beforeList: ["/cms/admin/BookingCalendar#BookingCalendar"] },
   },
   // Personal data: admins only. The website creates requests server-side (overrideAccess), never through this API.
   access: { read: admins, create: admins, update: admins, delete: admins },
-  hooks: { beforeChange: [beforeChange], afterChange: [revalidateContent], afterDelete: [revalidateContent] },
+  hooks: { beforeChange: [beforeChange], afterChange: [mailOnChange, revalidateContent], afterDelete: [revalidateContent] },
   fields: [
     {
       name: "status",
@@ -55,6 +79,7 @@ export const Bookings: CollectionConfig = {
         { label: "Angefragt", value: "angefragt" },
         { label: "Bestätigt", value: "bestaetigt" },
         { label: "Abgelehnt", value: "abgelehnt" },
+        { label: "Storniert (von der Person)", value: "storniert" },
       ],
       admin: { position: "sidebar" },
     },
@@ -71,5 +96,6 @@ export const Bookings: CollectionConfig = {
     { name: "email", label: "E-Mail", type: "email" },
     { name: "phone", label: "Telefon", type: "text" },
     { name: "title", label: "Anfrage", type: "text", admin: { hidden: true } },
+    { name: "verlauf", label: "E-Mail-Verlauf", type: "textarea", access: { create: () => false, update: () => false }, admin: { readOnly: true, rows: 6, condition: (d) => Boolean(d?.verlauf), description: "Welche E-Mail wann an wen ging. Texte: Termine → E-Mail-Vorlagen." } },
   ],
 };

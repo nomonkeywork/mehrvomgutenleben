@@ -9,10 +9,35 @@ import * as m from "@/lib/content/ueber-mich";
 import { booking, page, picker } from "@/lib/content/termin-buchen";
 import { datenschutz, impressum } from "@/lib/content/legal";
 import { closedDates, services as bookingServices, WEEKDAY_LONG, weeklyHours } from "@/lib/schedule";
+import { colors, FONTS, isColor, RADII, theme } from "@/lib/theme";
 import type { Overrides } from "./schema";
 
 const hhmm = (v: unknown) => (!v || /^([01]\d|2[0-3]):[0-5]\d$/.test(String(v)) ? true : "Bitte als HH:MM eingeben, z. B. 09:00");
 const ymd = (v: unknown) => (/^\d{4}-\d{2}-\d{2}$/.test(String(v ?? "")) ? true : "Bitte als JJJJ-MM-TT eingeben, z. B. 2026-12-24");
+const color = (label: string, description?: string) => ({
+  label,
+  validate: (v: unknown) => (isColor(v) ? true : "Bitte eine Farbe wie #133b38 oder oklch(50% 0.08 180) eingeben"),
+  admin: { description, components: { Field: "/cms/fields/ColorField#ColorField" } },
+});
+const COLOR_LABELS: Record<keyof typeof colors, [string, string?]> = {
+  primary: ["Hauptfarbe", "Akzente: Überzeilen, Nummern, Symbole, Abschluss-Banner"],
+  primaryContent: ["Schrift auf Hauptfarbe"],
+  secondary: ["Logo-Türkis", "Hell: als Fläche hinter dunkler Schrift, nicht als Schriftfarbe"],
+  secondaryContent: ["Schrift auf Logo-Türkis"],
+  accent: ["Call-to-Action", "„Termin buchen“-Buttons"],
+  accentContent: ["Schrift auf Call-to-Action", "Weiß auf dem aktuellen Pink hat nur 3,8:1 Kontrast (empfohlen: mind. 4,5:1)"],
+  neutral: ["Dunkle Flächen", "z. B. Zitat-Band und dunkle Abschnitte"],
+  neutralContent: ["Schrift auf dunklen Flächen"],
+  base100: ["Seitenhintergrund"],
+  base200: ["Hintergrund Abschnitte"],
+  base300: ["Linien & Rahmen"],
+  baseContent: ["Schriftfarbe"],
+  aura: ["Leuchtrahmen der Karten (Hover)", "Mit Transparenz, z. B. oklch(68% 0.12 171 / 0.6)"],
+  ctaOverlay: ["Farbschleier über dem Foto im Abschluss-Banner", "Mit Transparenz, z. B. oklch(40% 0.07 180 / 0.85)"],
+};
+const fontOptions = Object.entries(FONTS).map(([value, label]) => ({ value, label }));
+const radiusOptions = Object.entries(RADII).map(([value, label]) => ({ value, label: `${label} (${value})` }));
+
 const COMMON = { "meta.title": { admin: { description: "Titel im Browser-Tab und bei Google" } } };
 
 type Entry = { label: string; path: string; defaults: Record<string, unknown>; tabs?: Record<string, string>; overrides?: Overrides; flat?: boolean };
@@ -93,6 +118,20 @@ export const registry = {
     defaults: { impressum, datenschutz },
     tabs: { impressum: "Impressum", datenschutz: "Datenschutz" },
     overrides: { "impressum.value": { label: "Absatz" }, "datenschutz.value": { label: "Absatz" } },
+  },
+  design: {
+    label: "Design (Farben & Schriften)",
+    path: "/",
+    defaults: theme,
+    tabs: { colors: "Farben", fonts: "Schriften", shape: "Ecken" },
+    overrides: {
+      ...Object.fromEntries(Object.entries(COLOR_LABELS).map(([k, [l, d]]) => [`colors.${k}`, color(l, d)])),
+      "fonts.body": { type: "select", label: "Fließtext", options: fontOptions, required: true },
+      "fonts.heading": { type: "select", label: "Überschriften", options: fontOptions, required: true },
+      "shape.box": { type: "select", label: "Karten & Bilder", options: radiusOptions, required: true },
+      "shape.button": { type: "select", label: "Buttons", options: radiusOptions, required: true },
+      "shape.field": { type: "select", label: "Eingabefelder & kleine Buttons", options: radiusOptions, required: true },
+    },
   },
   bilder: {
     label: "Bilder",

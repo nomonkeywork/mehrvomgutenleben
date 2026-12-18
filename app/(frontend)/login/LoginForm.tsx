@@ -47,7 +47,7 @@ export default function LoginForm() {
       <div aria-live="assertive">
         {error && <p className="rounded-field border border-error/40 bg-error/10 p-4 text-sm">{error}</p>}
       </div>
-      <button type="submit" disabled={sending} className="btn btn-accent btn-lg w-full rounded-full">
+      <button type="submit" disabled={sending} className="btn btn-accent btn-lg w-full rounded-(--radius-button)">
         {sending ? "Wird angemeldet …" : "Anmelden"}
       </button>
     </form>

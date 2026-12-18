@@ -33,7 +33,7 @@ export default async function ServicesGrid() {
             </li>
           ))}
         </Reveal>
-        <a href={services.link.href} className="btn btn-outline btn-primary mt-10 rounded-full">{services.link.label}</a>
+        <a href={services.link.href} className="btn btn-outline btn-primary mt-10 rounded-(--radius-button)">{services.link.label}</a>
       </div>
     </section>
   );

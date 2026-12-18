@@ -13,7 +13,7 @@ export const globals: GlobalConfig[] = slugs.map((slug) => {
     slug,
     label: e.label,
     admin: {
-      group: slug === "website" || slug === "bilder" || slug === "termine" || slug === "rechtliches" ? "Allgemein" : "Seiten",
+      group: slug === "website" || slug === "design" || slug === "bilder" || slug === "termine" || slug === "rechtliches" ? "Allgemein" : "Seiten",
       // side-by-side preview of the page this content appears on; drafts autosave into it
       livePreview: { url: () => previewUrl(e.path) },
       preview: () => previewUrl(e.path),

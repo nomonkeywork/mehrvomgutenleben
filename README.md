@@ -24,6 +24,7 @@ npm run lint && npm test && npm run build
 - The edit fields are generated from the content in `lib/content/` (`cms/registry.ts` → `cms/schema.ts`), which is also the seed and the fallback until a page is saved (or when there is no database). New content field: add it to `lib/content/`, then `npm run payload -- migrate:create <name>`.
 - Pages are prerendered and cached (`'use cache'` + tag `cms`); every publish in the admin clears the tag (`cms/revalidate.ts`).
 - Visual editor: the "Live-Vorschau" button in a CMS page opens the site side by side (mobile/tablet/desktop sizes). Edits autosave as a **draft** and show in the preview within a second; the public site changes only on "Änderungen veröffentlichen". The preview runs through `/next/preview` (admins only, turns on Next.js draft mode); "Vorschau beenden" in the banner leaves it.
+- Theme: CMS page "Design (Farben & Schriften)" holds the DaisyUI theme colours (with colour picker), the body and heading font (10 self-hosted fonts in `app/(frontend)/fonts.ts`, only the chosen ones are downloaded) and corner radii. Defaults and the CSS writer are in `lib/theme.ts`; the layout writes them as CSS variables over the theme in `globals.css`. Colours are checked on publish and again when rendering. More fonts: add one to `FONTS` and `fonts.ts`, then create a migration.
 - Roles: `admin` (everything), `user` (own account only). Only admins create users; there is no public sign-up.
 - Payload CLI: `npm run payload -- <cmd>` (preloads `scripts/cli-assets.mjs` so image imports work outside Next.js).
 

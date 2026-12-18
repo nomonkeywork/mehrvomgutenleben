@@ -21,7 +21,7 @@ export default async function Welcome() {
           <SectionHeading id="welcome-title" eyebrow={welcome.eyebrow} title={welcome.title} intro={welcome.lead} />
           <Reveal className="mt-5 space-y-4 leading-relaxed text-base-content/70">
             {welcome.paragraphs.map((p) => <p key={p}>{p}</p>)}
-            <a href={site.cta.href} className="btn btn-accent mt-4 rounded-full px-8">{site.cta.label}</a>
+            <a href={site.cta.href} className="btn btn-accent mt-4 rounded-(--radius-button) px-8">{site.cta.label}</a>
           </Reveal>
         </div>
       </div>

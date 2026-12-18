@@ -8,6 +8,7 @@
   name: "therapy";
   default: true;
   color-scheme: light;
+  /* Same values as the defaults in lib/theme.ts; the CMS page "Design" overrides them (layout.tsx → themeCss). */
   /* Neutrals from the GSAP dental template (paper / ground / hairline / ink); teal accent kept. */
   --color-primary: oklch(50% 0.08 180);
   --color-primary-content: #f4f8f6;
@@ -33,10 +34,19 @@
   --noise: 0;
 }
 
+/* --font-body / --font-heading are set from the CMS (lib/theme.ts); these are the fallbacks. */
+:root {
+  --font-body: var(--font-geist);
+  --font-heading: var(--font-young-serif);
+  --radius-button: 9999px;
+  --color-aura: oklch(68% 0.12 171 / 0.6);
+  --color-cta-overlay: oklch(40% 0.07 180 / 0.85);
+}
+
 @theme inline {
-  --font-sans: var(--font-geist-sans);
+  --font-sans: var(--font-body);
   --font-mono: var(--font-geist-mono);
-  --font-display: var(--font-young-serif), Georgia, serif;
+  --font-display: var(--font-heading), Georgia, serif;
 }
 
 /* Template display face for titles. Young Serif ships one weight, so never fake-bold it. */

@@ -70,7 +70,7 @@ function Picker({ copy, hours }: Props) {
         {formatSlot(slot)} – {copy.summary}
       </p>
       <div className="mt-5 flex flex-wrap items-center gap-5">
-        <NextLink href={`/termin-buchen?service=kennenlernen&slot=${slot}#buchen`} className="btn btn-accent rounded-full px-6">{copy.cta}</NextLink>
+        <NextLink href={`/termin-buchen?service=kennenlernen&slot=${slot}#buchen`} className="btn btn-accent rounded-(--radius-button) px-6">{copy.cta}</NextLink>
         <NextLink href="/termin-buchen#buchen" className="link link-hover text-sm">{copy.all} —</NextLink>
       </div>
     </>

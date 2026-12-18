@@ -6,5 +6,5 @@ export const metadata: Metadata = { title: "Impressum", robots: { index: false }
 
 export default async function Impressum() {
   const { impressum } = await getContent("rechtliches");
-  return <LegalText title="Impressum" lines={impressum} />;
+  return <LegalText title="Impressum" sections={impressum} />;
 }

@@ -4,6 +4,7 @@ import * as migration_20261218_101404_design_theme from './20261218_101404_desig
 import * as migration_20261218_110955_booking_requests from './20261218_110955_booking_requests';
 import * as migration_20261218_130828_picker_booked from './20261218_130828_picker_booked';
 import * as migration_20261218_150005_blocked_calendar from './20261218_150005_blocked_calendar';
+import * as migration_20261218_153026_impressum_sections from './20261218_153026_impressum_sections';
 
 export const migrations = [
   {
@@ -34,6 +35,11 @@ export const migrations = [
   {
     up: migration_20261218_150005_blocked_calendar.up,
     down: migration_20261218_150005_blocked_calendar.down,
-    name: '20261218_150005_blocked_calendar'
+    name: '20261218_150005_blocked_calendar',
+  },
+  {
+    up: migration_20261218_153026_impressum_sections.up,
+    down: migration_20261218_153026_impressum_sections.down,
+    name: '20261218_153026_impressum_sections'
   },
 ];

@@ -3,6 +3,7 @@ import { cacheLife, cacheTag } from "next/cache";
 import { draftMode } from "next/headers";
 import { getPayload } from "payload";
 import type { Block, Service } from "@/lib/schedule";
+import { calendarBlocks, icloudUrl } from "@/lib/blockedCalendar";
 import { registry, type Slug } from "./registry";
 import { fromCms } from "./schema";
 
@@ -34,6 +35,29 @@ async function getBlocks(): Promise<Block[]> {
   return docs.flatMap((d) => (d.slot ? [{ slot: String(d.slot), minutes: Number(d.minutes) || 60 }] : []));
 }
 
+/** Busy times from Meike's public iCloud calendar (Leistungen & Sprechzeiten → Blockierte Zeiten), re-read every 5 minutes.
+ *  On any error nothing is blocked: requests still need her confirmation, so a missed block can't double-book. */
+async function getCalendarBlocks(url: string): Promise<Block[]> {
+  "use cache";
+  cacheLife({ stale: 300, revalidate: 300, expire: 3600 });
+  try {
+    const res = await fetch(url, { signal: AbortSignal.timeout(8000) });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return calendarBlocks(await res.text(), new Date());
+  } catch (e) {
+    console.error("iCloud-Kalender (blockierte Zeiten) nicht lesbar:", e);
+    return [];
+  }
+}
+
+/** getSchedule plus the iCloud busy times: for the pages and API that show or check free slots (not the footer etc.,
+ *  which would otherwise re-render every 5 minutes too). */
+export async function getBookingSchedule() {
+  const s = await getSchedule();
+  const url = icloudUrl(s.blockedCalendar);
+  return url ? { ...s, blocks: [...s.blocks, ...(await getCalendarBlocks(url))] } : s;
+}
+
 /** Bookable services, opening hours and confirmed appointments in the shape lib/schedule.ts works with. */
 export async function getSchedule() {
   const [t, blocks] = await Promise.all([getContent("termine"), getBlocks()]);
@@ -44,5 +68,6 @@ export async function getSchedule() {
       weeklyHours: t.hours.map((h) => (h.start && h.end ? ([h.start, h.end] as [string, string]) : null)),
       closedDates: t.closedDates,
     },
+    blockedCalendar: t.blockedCalendar,
   };
 }

@@ -7,11 +7,11 @@ import ApproachGrid from "@/components/sections/ApproachGrid";
 import BusinessStats from "@/components/sections/BusinessStats";
 import Testimonials from "@/components/sections/Testimonials";
 import CtaBand from "@/components/sections/CtaBand";
-import { getContent, getSchedule } from "@/cms/content";
+import { getContent, getBookingSchedule } from "@/cms/content";
 
 export default async function Home() {
   const [{ hero, process, business, ctaBand }, { site }, images, { picker }, { hours, blocks }] = await Promise.all([
-    getContent("startseite"), getContent("website"), getContent("bilder"), getContent("termin-buchen"), getSchedule(),
+    getContent("startseite"), getContent("website"), getContent("bilder"), getContent("termin-buchen"), getBookingSchedule(),
   ]);
   return (
     <main>

@@ -1,6 +1,6 @@
 import config from "@payload-config";
 import { getPayload } from "payload";
-import { getSchedule } from "@/cms/content";
+import { getBookingSchedule } from "@/cms/content";
 import { formatSlot, isBlocked, isOfferedSlot, serviceById, serviceMinutes } from "@/lib/schedule";
 
 // Booking requests: validated here, saved as "Terminanfrage" (status angefragt) for Meike to confirm in the admin,
@@ -35,7 +35,7 @@ export async function POST(request: Request) {
   const name = oneLine(str(body.name, 100));
   const email = str(body.email, 200);
   const phone = str(body.phone, 40);
-  const { services, hours, blocks } = await getSchedule();
+  const { services, hours, blocks } = await getBookingSchedule();
   const service = serviceById(str(body.service, 60), services);
   const slot = str(body.slot, 20);
 

@@ -17,7 +17,8 @@ export const globals: GlobalConfig[] = [...slugs.filter((s) => !GENERAL.has(s)),
     label: e.label,
     admin: {
       description: e.description,
-      group: GENERAL.has(slug) ? "Allgemein" : "Seiten",
+      // Sprechzeiten sit next to the Terminanfragen (collection), so bookings are managed in one place
+      group: slug === "termine" ? "Termine" : GENERAL.has(slug) ? "Allgemein" : "Seiten",
       // side-by-side preview of the page this content appears on; drafts autosave into it
       livePreview: { url: () => previewUrl(e.path) },
       preview: () => previewUrl(e.path),

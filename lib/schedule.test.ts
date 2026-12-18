@@ -40,3 +40,33 @@ test("server only accepts offered slots", () => {
 test("formats slot in German", () => {
   assert.equal(formatSlot("2026-12-21T09:00"), "Montag, 21.12.2026, 09:00 Uhr");
 });
+
+import { calendarDays, isBlocked, serviceMinutes } from "./schedule.ts";
+
+test("service length from the duration text", () => {
+  assert.equal(serviceMinutes({ duration: "1 Std. 30 Min." }), 90);
+  assert.equal(serviceMinutes({ duration: "50 Min." }), 50);
+  assert.equal(serviceMinutes({ duration: "5 Sitzungen" }), 60);
+});
+
+test("a confirmed 90-minute appointment blocks both hours it touches, nothing else", () => {
+  const blocks = [{ slot: "2026-12-21T09:00", minutes: 90 }];
+  assert.equal(isBlocked("2026-12-21T09:00", blocks), true);
+  assert.equal(isBlocked("2026-12-21T10:00", blocks), true);
+  assert.equal(isBlocked("2026-12-21T11:00", blocks), false);
+  assert.equal(isBlocked("2026-12-22T09:00", blocks), false);
+  assert.equal(isBlocked("2026-12-21T08:00", [{ slot: "2026-12-21T08:30", minutes: 30 }]), true); // off-grid start
+});
+
+test("calendar: six bookable days, holidays in between shown closed, weekends left out", () => {
+  const days = calendarDays(lateThursdayUtc, undefined, [{ slot: "2026-12-21T10:00", minutes: 50 }]); // Berlin: Fri 18th
+  assert.deepEqual(days.map((d) => d.date), ["2026-12-21", "2026-12-22", "2026-12-23", "2026-12-24", "2026-12-25", "2026-12-28", "2026-12-29", "2026-12-30"]);
+  assert.equal(days.filter((d) => !d.closed).length, 6);
+  assert.ok(days.every((d) => d.slots.length === days[0].slots.length));
+  const [mon, tue, , christmasEve] = days;
+  assert.ok(christmasEve.closed && christmasEve.slots.every((s) => s.state === "unavailable"));
+  assert.equal(mon.slots.find((s) => s.time === "10:00")!.state, "booked");
+  assert.equal(mon.slots.find((s) => s.time === "09:00")!.state, "free");
+  assert.equal(mon.slots.find((s) => s.time === "18:00")!.state, "unavailable"); // Mo closes at 18:00
+  assert.equal(tue.slots.find((s) => s.time === "19:00")!.state, "free"); // Di open until 20:00
+});

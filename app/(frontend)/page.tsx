@@ -10,12 +10,12 @@ import CtaBand from "@/components/sections/CtaBand";
 import { getContent, getSchedule } from "@/cms/content";
 
 export default async function Home() {
-  const [{ hero, process, business, ctaBand }, { site }, images, { picker }, { hours }] = await Promise.all([
+  const [{ hero, process, business, ctaBand }, { site }, images, { picker }, { hours, blocks }] = await Promise.all([
     getContent("startseite"), getContent("website"), getContent("bilder"), getContent("termin-buchen"), getSchedule(),
   ]);
   return (
     <main>
-        <Hero hero={hero} site={site} image={images.lead} picker={picker} hours={hours} />
+        <Hero hero={hero} site={site} image={images.lead} picker={picker} hours={hours} blocks={blocks} />
         <Welcome />
         <BenefitsGrid />
         <ServicesGrid />

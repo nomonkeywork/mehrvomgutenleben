@@ -4,10 +4,10 @@ import Image from "next/image";
 import { gsap, useGSAP, reducedMotion } from "@/lib/gsap";
 import type { hero as Hero_, site as Site, Img } from "@/lib/content";
 import type { picker as Picker } from "@/lib/content/termin-buchen";
-import type { Hours } from "@/lib/schedule";
+import type { Block, Hours } from "@/lib/schedule";
 import NextSlotsPicker from "@/components/booking/NextSlotsPicker";
 
-export default function Hero({ hero, site, image, picker, hours }: { hero: typeof Hero_; site: typeof Site; image: Img; picker: typeof Picker; hours: Hours }) {
+export default function Hero({ hero, site, image, picker, hours, blocks }: { hero: typeof Hero_; site: typeof Site; image: Img; picker: typeof Picker; hours: Hours; blocks: Block[] }) {
   const ref = useRef<HTMLElement>(null);
   useGSAP(
     () => {
@@ -57,7 +57,7 @@ export default function Hero({ hero, site, image, picker, hours }: { hero: typeo
           <p className="mt-4 text-sm text-base-content/70">{site.ctaNote.replace("*", "")}</p>
         </div>
         <div data-hero="picker" data-anim className="mt-10 w-full max-w-[25rem]">
-          <NextSlotsPicker copy={picker} hours={hours} />
+          <NextSlotsPicker copy={picker} hours={hours} blocks={blocks} />
         </div>
       </div>
     </section>

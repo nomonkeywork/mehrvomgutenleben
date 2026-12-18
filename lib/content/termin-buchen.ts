@@ -50,6 +50,8 @@ export const booking = {
   slotsTitle: "Wunschtermine der nächsten Tage", // NEW
   evening: "Abendtermin", // NEW
   eveningNote: "Termine mit dunkler Unterkante sind Abendtermine ab 18 Uhr.", // NEW
+  legend: { free: "frei", booked: "belegt", unavailable: "nicht verfügbar" }, // NEW
+  closed: "geschlossen", // NEW
   chosen: "Gewählt:", // NEW
   noneChosen: "Noch kein Termin gewählt.", // NEW
   noSlotNeeded: "Für Kurse und Workshops stimmen wir Termin, Format und Umfang gemeinsam ab. Schicken Sie einfach Ihre Anfrage.", // NEW
@@ -71,6 +73,7 @@ export const booking = {
     phone: "Bitte prüfe deine Telefonnummer.",
     consent: "Bitte bestätige die Einwilligung.",
     service: "Bitte wähle eine Leistung.",
+    too_many: "Du hast schon mehrere offene Anfragen. Ich melde mich bald, oder schreib mir direkt:", // NEW
     not_configured: "Die Anfrage konnte gerade nicht gesendet werden. Bitte schreib mir direkt:",
     send_failed: "Die Anfrage konnte gerade nicht gesendet werden. Bitte schreib mir direkt:",
     network: "Keine Verbindung. Bitte versuche es erneut oder schreib mir direkt:",

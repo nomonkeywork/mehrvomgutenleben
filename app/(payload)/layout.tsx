@@ -5,6 +5,7 @@ import '@payloadcms/next/css'
 import './custom.css'
 import type { ServerFunctionClient } from 'payload'
 import { handleServerFunctions, RootLayout } from '@payloadcms/next/layouts'
+import { connection } from 'next/server'
 import React from 'react'
 
 import { importMap } from './admin/importMap.js'
@@ -26,10 +27,15 @@ const serverFunction: ServerFunctionClient = async function (args) {
   })
 }
 
-const Layout = ({ children }: Args) => (
-  <RootLayout config={config} importMap={importMap} serverFunction={serverFunction}>
-    {children}
-  </RootLayout>
-)
+// Edited: wait for the request first. Otherwise Payload's session check (jose reads `new Date()`) can run
+// while Next.js still prerenders, which fails the render and shows React errors #419/#441 in the admin.
+const Layout = async ({ children }: Args) => {
+  await connection()
+  return (
+    <RootLayout config={config} importMap={importMap} serverFunction={serverFunction}>
+      {children}
+    </RootLayout>
+  )
+}
 
 export default Layout

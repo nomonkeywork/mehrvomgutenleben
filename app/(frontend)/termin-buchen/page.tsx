@@ -7,7 +7,7 @@ import GlanceList from "@/components/ui/GlanceList";
 import ServiceCards from "@/components/booking/ServiceCards";
 import HoursChart from "@/components/booking/HoursChart";
 import BookingForm from "@/components/booking/BookingForm";
-import { getContent, getSchedule } from "@/cms/content";
+import { getContent, getBookingSchedule } from "@/cms/content";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { page } = await getContent("termin-buchen");
@@ -18,7 +18,7 @@ const singleServices = ["kennenlernen", "erstgespraech", "einzelsitzung"];
 
 export default async function TerminBuchen() {
   const [{ page, booking }, { phone, email }, { services, hours, blocks }] = await Promise.all([
-    getContent("termin-buchen"), getContent("website"), getSchedule(),
+    getContent("termin-buchen"), getContent("website"), getBookingSchedule(),
   ]);
   return (
     <main>

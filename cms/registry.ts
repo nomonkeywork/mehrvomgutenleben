@@ -9,6 +9,7 @@ import * as m from "@/lib/content/ueber-mich";
 import { booking, page, picker } from "@/lib/content/termin-buchen";
 import { datenschutz, impressum } from "@/lib/content/legal";
 import { closedDates, services as bookingServices, WEEKDAY_LONG, weeklyHours } from "@/lib/schedule";
+import { icloudUrl } from "@/lib/blockedCalendar";
 import { colors, FONTS, isColor, RADII, theme } from "@/lib/theme";
 import type { Overrides } from "./schema";
 
@@ -125,8 +126,9 @@ export const registry = {
       services: bookingServices,
       hours: WEEKDAY_LONG.map((day, i) => ({ day, start: weeklyHours[i]?.[0] ?? "", end: weeklyHours[i]?.[1] ?? "" })),
       closedDates,
+      blockedCalendar: "",
     },
-    tabs: { services: "Leistungen", hours: "Sprechzeiten", closedDates: "Geschlossene Tage" },
+    tabs: { services: "Leistungen", hours: "Sprechzeiten", closedDates: "Geschlossene Tage", blockedCalendar: "Blockierte Zeiten (iCloud)" },
     overrides: {
       "services.id": { label: "ID", admin: { description: "Wird in Links verwendet (?service=…); nur ändern, wenn alle Links angepasst werden." } },
       "services.group": { type: "select", label: "Gruppe", options: [{ label: "Privatpersonen", value: "privat" }, { label: "Unternehmen", value: "unternehmen" }] },
@@ -136,6 +138,14 @@ export const registry = {
       "hours.start": { label: "Von", validate: hhmm },
       "hours.end": { label: "Bis", validate: hhmm },
       "closedDates.value": { label: "Datum", validate: ymd },
+      blockedCalendar: {
+        label: "Link zum öffentlichen iCloud-Kalender",
+        validate: (v: unknown) => (!v || icloudUrl(String(v)) ? true : "Bitte den Link eines öffentlichen iCloud-Kalenders einfügen (beginnt mit webcal://…icloud.com)."),
+        admin: {
+          description:
+            "Jeder Termin in diesem Kalender blockiert die Zeit auf der Website (Aktualisierung etwa alle 5 Minuten, nach „Veröffentlichen“). Einrichten: in der Kalender-App einen eigenen iCloud-Kalender, z. B. „Praxis blockiert“, anlegen; Mac: Rechtsklick auf den Kalender → Kalender teilen → „Öffentlicher Kalender“ anhaken, Link kopieren; iPhone: Kalender → (i) neben dem Kalender → „Öffentlicher Kalender“ → Link teilen. Der Link ist für jeden lesbar, der ihn kennt: dort nur „blockiert“ eintragen, keine Namen. Leer lassen = aus.",
+        },
+      },
     },
   },
   rechtliches: {

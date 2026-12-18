@@ -1,7 +1,7 @@
 "use client";
 
 import { Button, useDocumentInfo, useFormFields, useFormModified, useRowLabel } from "@payloadcms/ui";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { SocialHelp } from "./SocialHelp";
 
 const TEMPLATE_LABELS: Record<string, string> = { hook: "Titelbild", mythos: "Mythos & Fakt", inhalt: "Inhalt", tool: "Alltagstool", zitat: "Zitat", cta: "Aufruf" };
@@ -25,7 +25,16 @@ export function SocialTools({ ai = false }: { ai?: boolean }) {
   const rows = Number(useFormFields(([f]) => f.slides?.value) ?? 0);
   const caption = String(useFormFields(([f]) => f.caption?.value) ?? "");
   const hashtags = String(useFormFields(([f]) => f.hashtags?.value) ?? "");
+  const status = String(useFormFields(([f]) => f.status?.value) ?? "");
+  const format = String(useFormFields(([f]) => f.format?.value) ?? "");
   const [busy, setBusy] = useState(false);
+  const [igUser, setIgUser] = useState<string | null>(null);
+  useEffect(() => {
+    fetch("/api/globals/instagram?depth=0", { credentials: "include" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((g: { userId?: string; username?: string } | null) => setIgUser(g?.userId ? g.username || "Instagram" : null))
+      .catch(() => setIgUser(null));
+  }, []);
   const [msg, setMsg] = useState<string | null>(null);
   // new image URLs after every save, so the previews never show a cached older version
   const version = encodeURIComponent(String(savedDocumentData?.updatedAt ?? ""));
@@ -51,6 +60,23 @@ export function SocialTools({ ai = false }: { ai?: boolean }) {
       window.location.reload(); // load the new fields into the form
     } catch (e) {
       setMsg(e instanceof Error ? e.message : "Entwurf fehlgeschlagen");
+      setBusy(false);
+    }
+  }
+
+  async function publishIg() {
+    if (modified) return setMsg("Bitte zuerst speichern, dann veröffentlichen.");
+    const n = format === "einzelbild" ? 1 : Math.min(rows, 10);
+    if (!confirm(`Jetzt auf Instagram (@${igUser}) veröffentlichen?\n\n${n === 1 ? "1 Bild" : `${n} Bilder als Karussell`}, Caption, Hashtags und Alternativtexte werden sofort gepostet. Löschen geht danach nur in Instagram.`)) return;
+    setBusy(true);
+    setMsg("Wird veröffentlicht … (ca. 30–60 Sekunden, Seite bitte offen lassen)");
+    try {
+      const res = await fetch(`${api}/instagram`, { method: "POST", credentials: "include" });
+      const body = (await res.json().catch(() => ({}))) as { error?: string };
+      if (!res.ok) throw new Error(body.error || `Fehler ${res.status}`);
+      window.location.reload(); // shows status "Gepostet" and the link
+    } catch (e) {
+      setMsg(e instanceof Error ? e.message : "Veröffentlichen fehlgeschlagen");
       setBusy(false);
     }
   }
@@ -88,6 +114,13 @@ export function SocialTools({ ai = false }: { ai?: boolean }) {
           </Button>
         </>
       )}
+      {rows > 0 && status !== "gepostet" && format !== "reel" && (igUser ? (
+        <Button buttonStyle="primary" size="medium" margin={false} disabled={busy} onClick={publishIg}>
+          Auf Instagram veröffentlichen
+        </Button>
+      ) : (
+        <p style={{ fontSize: 13, margin: 0, opacity: 0.7 }}>Direkt posten: einmalig unter Social Media → Instagram-Verbindung einrichten.</p>
+      ))}
       {caption && (
         <Button buttonStyle="secondary" size="medium" margin={false} onClick={copy}>
           Caption + Hashtags kopieren

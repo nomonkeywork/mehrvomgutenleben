@@ -4,6 +4,9 @@ import { aiConfigured, draftPost } from "@/lib/social/draft";
 import { renderSlide, SLIDE_TEMPLATES } from "@/lib/social/render";
 import { zip } from "@/lib/social/zip";
 import { parseSkillOutput } from "@/lib/social/parseSkill";
+import { igCaption, isSignedSlide, publish, signedSlidePath } from "@/lib/social/instagram";
+import { igConnection } from "../instagram";
+import sharp from "sharp";
 
 export const PILLARS = [
   { label: "Mythos & Fakt", value: "mythos" },
@@ -23,6 +26,7 @@ type U = { roles?: string[] | null } | null | undefined;
 const deny = () => Response.json({ error: "Nicht angemeldet" }, { status: 401 });
 const param = (req: PayloadRequest, k: string) => String((req.routeParams as Record<string, unknown> | undefined)?.[k] ?? "");
 
+const fail = (error: string, status = 400) => Response.json({ error }, { status });
 const getPost = (req: PayloadRequest) => req.payload.findByID({ collection: "social-posts", id: param(req, "id"), depth: 1, req });
 
 /** Admin-only helpers: slide PNGs, all slides as a ZIP, and the AI draft. */
@@ -58,6 +62,51 @@ const endpoints: Endpoint[] = [
       return new Response(zip(files), {
         headers: { "Content-Type": "application/zip", "Content-Disposition": `attachment; filename="${name}.zip"`, "Cache-Control": "private, no-store" },
       });
+    },
+  },
+  {
+    // public, but only with a signed link that expires: Instagram downloads the slides from here when publishing
+    path: "/:id/ig/:file",
+    method: "get",
+    handler: async (req) => {
+      const id = param(req, "id");
+      const n = Number(param(req, "file").replace(/\.jpg$/, ""));
+      if (!isSignedSlide(id, n, Number(req.searchParams.get("exp")), req.searchParams.get("sig") ?? "")) return fail("Link ungültig oder abgelaufen", 403);
+      const post = await getPost(req);
+      const slides = post.slides ?? [];
+      const slide = slides[n - 1];
+      if (!slide) return fail("Slide nicht gefunden", 404);
+      // Instagram accepts JPEG only
+      const jpg = await sharp(await renderSlide(req, slide, n, slides.length)).jpeg({ quality: 92 }).toBuffer();
+      return new Response(new Uint8Array(jpg), { headers: { "Content-Type": "image/jpeg", "Cache-Control": "private, no-store", "X-Robots-Tag": "noindex" } });
+    },
+  },
+  {
+    path: "/:id/instagram",
+    method: "post",
+    handler: async (req) => {
+      if (!isAdmin(req.user as U)) return deny();
+      const post = await getPost(req);
+      if (post.instagramUrl || post.status === "gepostet") return fail("Dieser Post ist schon als gepostet markiert.", 409);
+      if (post.format === "reel") return fail("Reels (Video) bitte weiterhin direkt in Instagram posten.");
+      const slides = (post.slides ?? []).slice(0, post.format === "einzelbild" ? 1 : 10);
+      if (!slides.length) return fail("Noch keine Slides.");
+      const caption = igCaption(post.caption, post.hashtags);
+      if (caption.error) return fail(caption.error);
+      const host = process.env.VERCEL_ENV === "production" ? process.env.VERCEL_PROJECT_PRODUCTION_URL : undefined;
+      if (!host) return fail("Direkt veröffentlichen geht nur auf der Live-Seite: Instagram muss die Bilder von dort abrufen können.");
+      const conn = await igConnection(req);
+      if (!conn) return fail("Instagram ist noch nicht verbunden (Social Media → Instagram-Verbindung).");
+      const exp = Math.floor(Date.now() / 1000) + 3600;
+      try {
+        const r = await publish(conn, slides.map((s: { alt?: string | null }, i: number) => ({ url: `https://${host}${signedSlidePath(post.id, i + 1, exp)}`, alt: s.alt })), caption.text);
+        const url = r.permalink ?? `https://www.instagram.com/${conn.username}/`;
+        await req.payload.update({ collection: "social-posts", id: post.id, data: { status: "gepostet", instagramUrl: url }, req });
+        return Response.json({ ok: true, url });
+      } catch (e) {
+        req.payload.logger.error(e, "instagram publish failed");
+        return fail(e instanceof Error ? e.message : "Veröffentlichen fehlgeschlagen", 502);
+      }
     },
   },
   {
@@ -106,7 +155,7 @@ export const SocialPosts: CollectionConfig = {
     useAsTitle: "title",
     defaultColumns: ["title", "status", "plannedAt", "pillar", "format"],
     listSearchableFields: ["title", "caption", "notes"],
-    description: "Thema anlegen, die Antwort des Claude-Skills „meike-social-posts“ einfügen (oder Idee/Sprachnotiz für den KI-Entwurf) und speichern. Slides und Caption anpassen, Bilder herunterladen und auf Instagram posten.",
+    description: "Thema anlegen, die Antwort des Claude-Skills „meike-social-posts“ einfügen (oder Idee/Sprachnotiz für den KI-Entwurf) und speichern. Slides und Caption anpassen, direkt auf Instagram veröffentlichen oder Bilder herunterladen und selbst posten.",
   },
   access: { read: admins, create: admins, update: admins, delete: admins },
   endpoints,

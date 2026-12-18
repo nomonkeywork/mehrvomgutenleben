@@ -69,7 +69,7 @@ function fieldFor(key: string, v: unknown, path: string, ov: Overrides, inArray:
   let f: Obj | null = null;
   if (isImg(v)) {
     f = { ...base, type: "group", fields: [
-      { name: "src", label: "Bild", type: "upload", relationTo: "media" },
+      { name: "src", label: "Bild", type: "upload", relationTo: "media", admin: { components: { afterInput: ["/cms/fields/ImageActions#ImageActions"] } } },
       { name: "alt", label: "Alternativtext", type: "text", ...(inArray ? {} : { defaultValue: v.alt }), admin: { description: "Beschreibt das Bild für Screenreader; leer lassen, wenn es nur Dekoration ist." } },
     ] };
   } else if (Array.isArray(v)) {

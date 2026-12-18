@@ -53,7 +53,18 @@ export function SocialHelp({ full = false }: { full?: boolean }) {
             <li>Die Vorschau rechts zeigt den gespeicherten Stand: nach Änderungen erst speichern.</li>
           </ul>
 
-          <H>Posten auf Instagram</H>
+          <H>Posten auf Instagram: direkt von hier</H>
+          <ol>
+            <li>Post speichern und Vorschau prüfen.</li>
+            <li>Rechts „Auf Instagram veröffentlichen“ und bestätigen. Slides (Karussell, beim Format „Einzelbild“ nur die erste), Caption, Hashtags und Alternativtexte werden sofort gepostet.</li>
+            <li>Nach ca. 30–60 Sekunden steht der Status auf „Gepostet“, rechts erscheint der Link zum Post.</li>
+          </ol>
+          <p style={muted}>
+            Reels (Video) gehen nicht direkt: dafür wie unten selbst posten. Geplante Posts werden nicht automatisch veröffentlicht, sondern zum Termin per Klick. Löschen oder Ändern eines
+            veröffentlichten Posts geht nur in Instagram.
+          </p>
+
+          <H>Posten auf Instagram: selbst in der App</H>
           <ol>
             <li>„Alle Slides herunterladen (ZIP)“: Bilder in der richtigen Reihenfolge (01, 02 …) und die Caption als Textdatei. Aufs Handy bringen, z. B. per AirDrop.</li>
             <li>In Instagram einen Beitrag mit mehreren Bildern anlegen und die Slides in dieser Reihenfolge auswählen.</li>
@@ -61,6 +72,16 @@ export function SocialHelp({ full = false }: { full?: boolean }) {
             <li>Alternativtexte: in Instagram unter „Erweiterte Einstellungen“ → Alternativtext, je Bild aus dem Tab „Slides“.</li>
             <li>Danach hier den Status auf „Gepostet“ setzen und den Link zum Post eintragen.</li>
           </ol>
+
+          <H>Instagram verbinden (einmalig)</H>
+          <ol>
+            <li>Das Instagram-Konto muss ein öffentliches professionelles Konto sein (Business oder Creator): Instagram → Einstellungen → Kontotyp und Tools.</li>
+            <li>Auf developers.facebook.com anmelden, „App erstellen“, App-Typ „Business“, Anwendungsfall Instagram (Inhalte auf Instagram verwalten).</li>
+            <li>In der App: Instagram → „API-Einrichtung mit Instagram-Business-Login“ → Konto hinzufügen, mit dem Instagram-Konto der Praxis anmelden und die Berechtigungen bestätigen.</li>
+            <li>„Token generieren“ und den Token kopieren.</li>
+            <li>Hier unter Social Media → „Instagram-Verbindung“ einfügen und speichern. Das verbundene Konto erscheint, der Token wird danach täglich automatisch verlängert.</li>
+          </ol>
+          <p style={muted}>Eine App-Prüfung durch Meta ist nicht nötig, solange nur das eigene Konto verbunden ist. Limit: 50 Posts pro Tag.</p>
 
           <H>Status und Planung</H>
           <p>

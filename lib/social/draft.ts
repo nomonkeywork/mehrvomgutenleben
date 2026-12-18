@@ -1,10 +1,32 @@
+import { getVercelOidcToken } from "@vercel/functions/oidc";
 import type { PayloadRequest } from "payload";
 import { SYSTEM_PROMPT } from "./prompt";
 
-// Env: ANTHROPIC_API_KEY (required for drafts), ANTHROPIC_MODEL (optional),
-// OPENAI_API_KEY (only for voice memos), OPENAI_TRANSCRIBE_MODEL (optional).
-const MODEL = process.env.ANTHROPIC_MODEL || "claude-sonnet-5-5";
-const TRANSCRIBE_MODEL = process.env.OPENAI_TRANSCRIBE_MODEL || "whisper-1";
+// Both calls go through Vercel AI Gateway (one bill, no provider keys). On Vercel it authenticates with the
+// deployment's OIDC token; elsewhere set AI_GATEWAY_API_KEY. Optional: AI_GATEWAY_MODEL, AI_GATEWAY_TRANSCRIBE_MODEL
+// (IDs from https://ai-gateway.vercel.sh/v1/models).
+const GATEWAY = "https://ai-gateway.vercel.sh";
+const MODEL = process.env.AI_GATEWAY_MODEL || "anthropic/claude-sonnet-5.5";
+const TRANSCRIBE_MODEL = process.env.AI_GATEWAY_TRANSCRIBE_MODEL || "openai/gpt-transcribe";
+
+/** Whether drafts can work here: an API key, or running on Vercel (OIDC). */
+export const aiConfigured = () => Boolean(process.env.AI_GATEWAY_API_KEY || process.env.VERCEL || process.env.VERCEL_OIDC_TOKEN);
+
+/** Fresh per request: Vercel rotates the OIDC token within the hour. */
+async function gatewayAuth(): Promise<string> {
+  const token = process.env.AI_GATEWAY_API_KEY || (await getVercelOidcToken().catch(() => ""));
+  if (!token) throw new Error("Der KI-Entwurf ist hier nicht eingerichtet (kein AI-Gateway-Zugang). Alternativ: Text aus dem Claude-Skill im Tab „Idee“ einfügen und speichern.");
+  return `Bearer ${token}`;
+}
+
+/** Gateway errors in words Meike can act on; the rest with status and a short excerpt. */
+async function gatewayError(what: string, res: Response): Promise<Error> {
+  const body = (await res.text()).slice(0, 300);
+  if (res.status === 401 || res.status === 403) return new Error(`${what}: kein Zugriff auf das AI Gateway (${res.status}).`);
+  if (res.status === 402 || /credit|budget|customer_verification/i.test(body)) return new Error(`${what}: AI-Gateway-Guthaben oder -Budget aufgebraucht bzw. nicht freigeschaltet.`);
+  if (res.status === 429) return new Error(`${what}: zu viele Anfragen, bitte in einer Minute noch einmal.`);
+  return new Error(`${what} fehlgeschlagen (${res.status}): ${body.slice(0, 200)}`);
+}
 
 type Post = {
   id: number | string;
@@ -19,7 +41,6 @@ type Post = {
 
 /** Voice memo → text. The file is read through Payload's own URL (Blob in production, ./media locally). */
 async function transcribe(req: PayloadRequest, note: NonNullable<Exclude<Post["voiceNote"], number | string>>): Promise<string> {
-  if (!process.env.OPENAI_API_KEY) throw new Error("Für Sprachnotizen fehlt OPENAI_API_KEY. Alternativ den Text ins Feld „Notizen“ diktieren.");
   if (!note.url) throw new Error("Sprachnotiz hat keine Datei.");
   const origin = process.env.NEXT_PUBLIC_SERVER_URL || new URL(req.url ?? "http://localhost:3000").origin;
   const url = new URL(note.url, origin);
@@ -27,16 +48,19 @@ async function transcribe(req: PayloadRequest, note: NonNullable<Exclude<Post["v
   const own = url.origin === origin;
   const audio = await fetch(url, { headers: own ? { cookie: req.headers.get("cookie") ?? "", origin } : {} });
   if (!audio.ok) throw new Error(`Sprachnotiz konnte nicht gelesen werden (${audio.status}).`);
-  const form = new FormData();
-  form.append("file", new Blob([await audio.arrayBuffer()], { type: note.mimeType || "audio/mp4" }), note.filename || "sprachnotiz.m4a");
-  form.append("model", TRANSCRIBE_MODEL);
-  form.append("language", "de");
-  const res = await fetch("https://api.openai.com/v1/audio/transcriptions", {
+  // the Gateway's transcription REST endpoint takes base64 in JSON (no multipart)
+  const res = await fetch(`${GATEWAY}/v4/ai/transcription-model`, {
     method: "POST",
-    headers: { Authorization: `Bearer ${process.env.OPENAI_API_KEY}` },
-    body: form,
+    headers: {
+      Authorization: await gatewayAuth(),
+      "ai-gateway-protocol-version": "0.0.1",
+      "ai-transcription-model-specification-version": "4",
+      "ai-model-id": TRANSCRIBE_MODEL,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ audio: Buffer.from(await audio.arrayBuffer()).toString("base64"), mediaType: note.mimeType || "audio/mp4" }),
   });
-  if (!res.ok) throw new Error(`Transkription fehlgeschlagen (${res.status}): ${(await res.text()).slice(0, 200)}`);
+  if (!res.ok) throw await gatewayError("Transkription", res);
   return String(((await res.json()) as { text?: string }).text ?? "").trim();
 }
 
@@ -89,7 +113,6 @@ type Draft = {
 
 /** Idea (notes and/or voice memo) → fields for the "Social Posts" document. */
 export async function draftPost(req: PayloadRequest, post: Post): Promise<Record<string, unknown>> {
-  if (!process.env.ANTHROPIC_API_KEY) throw new Error("Der KI-Entwurf ist nicht eingerichtet (ANTHROPIC_API_KEY fehlt). Alternativ: Text aus dem Claude-Skill im Tab „Idee“ einfügen und speichern.");
   const note = post.voiceNote && typeof post.voiceNote === "object" ? post.voiceNote : null;
   const transcript = note ? post.transcript || (await transcribe(req, note)) : "";
   const input = [post.notes?.trim(), transcript].filter(Boolean).join("\n\n");
@@ -103,9 +126,10 @@ export async function draftPost(req: PayloadRequest, post: Post): Promise<Record
     input ? `Meikes Input:\n"""\n${input}\n"""` : "Kein weiterer Input, nur das Thema.",
   ].join("\n");
 
-  const res = await fetch("https://api.anthropic.com/v1/messages", {
+  // Anthropic Messages API, served by the Gateway with the same request shape
+  const res = await fetch(`${GATEWAY}/v1/messages`, {
     method: "POST",
-    headers: { "x-api-key": process.env.ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01", "content-type": "application/json" },
+    headers: { Authorization: await gatewayAuth(), "anthropic-version": "2023-06-01", "content-type": "application/json" },
     body: JSON.stringify({
       model: MODEL,
       max_tokens: 4000,
@@ -115,7 +139,7 @@ export async function draftPost(req: PayloadRequest, post: Post): Promise<Record
       messages: [{ role: "user", content: ask }],
     }),
   });
-  if (!res.ok) throw new Error(`KI-Entwurf fehlgeschlagen (${res.status}): ${(await res.text()).slice(0, 200)}`);
+  if (!res.ok) throw await gatewayError("KI-Entwurf", res);
   const body = (await res.json()) as { content?: { type: string; input?: unknown }[] };
   const d = body.content?.find((c) => c.type === "tool_use")?.input as Draft | undefined;
   if (!d?.slides?.length) throw new Error("Die KI hat keinen verwertbaren Entwurf geliefert. Bitte noch einmal versuchen.");

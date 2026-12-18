@@ -1,6 +1,6 @@
 import { APIError, type CollectionBeforeChangeHook, type CollectionConfig, type Endpoint, type PayloadRequest } from "payload";
 import { isAdmin, admins } from "../access";
-import { draftPost } from "@/lib/social/draft";
+import { aiConfigured, draftPost } from "@/lib/social/draft";
 import { renderSlide, SLIDE_TEMPLATES } from "@/lib/social/render";
 import { zip } from "@/lib/social/zip";
 import { parseSkillOutput } from "@/lib/social/parseSkill";
@@ -189,7 +189,7 @@ export const SocialPosts: CollectionConfig = {
     },
     { name: "plannedAt", label: "Geplant für", type: "date", admin: { position: "sidebar", date: { pickerAppearance: "dayAndTime", displayFormat: "dd.MM.yyyy HH:mm" } } },
     { name: "reviewNote", label: "Bitte prüfen", type: "textarea", admin: { position: "sidebar", readOnly: true, condition: (d) => Boolean(d?.reviewNote), description: "Hinweis der KI zu heiklen Formulierungen." } },
-    { name: "tools", type: "ui", admin: { position: "sidebar", components: { Field: { path: "/cms/admin/SocialTools#SocialTools", clientProps: { ai: Boolean(process.env.ANTHROPIC_API_KEY) } } } } },
+    { name: "tools", type: "ui", admin: { position: "sidebar", components: { Field: { path: "/cms/admin/SocialTools#SocialTools", clientProps: { ai: aiConfigured() } } } } },
     { name: "instagramUrl", label: "Link zum Post", type: "text", admin: { position: "sidebar", condition: (d) => d?.status === "gepostet" } },
   ],
 };

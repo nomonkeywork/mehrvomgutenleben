@@ -9,6 +9,7 @@ import sharp from "sharp";
 import { Media } from "./cms/collections/Media";
 import { Users } from "./cms/collections/Users";
 import { globals } from "./cms/globals";
+import { dashboard } from "./cms/admin/dashboard";
 import { seedAdmin } from "./cms/seedAdmin";
 
 const dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -32,6 +33,8 @@ export default buildConfig({
     user: Users.slug,
     meta: { titleSuffix: " – Mehr vom guten Leben" },
     importMap: { baseDir: path.resolve(dirname) },
+    // one draggable card per page plus headings (cms/admin/dashboard.ts), instead of Payload's fixed card grid
+    dashboard,
     livePreview: {
       breakpoints: [
         { name: "mobile", label: "Smartphone", width: 390, height: 844 },

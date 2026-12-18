@@ -1,4 +1,4 @@
-import { Document, Font, Image, Page, StyleSheet, Text, View, renderToBuffer } from "@react-pdf/renderer";
+import { Defs, Document, Font, Image, LinearGradient, Page, Rect, Stop, StyleSheet, Svg, Text, View, renderToBuffer } from "@react-pdf/renderer";
 import { deDate, eur, percent, totals, type InvoiceLine } from "./calc";
 
 // No automatic hyphenation: names, IBANs and German compounds must not be split.
@@ -16,7 +16,7 @@ export type InvoicePdf = {
   bank: { holder: string; name: string; iban: string; bic: string; reference: string };
   note: string;
   closing: string;
-  look: { color: string; dark: string; brand: string; heading: { family: string; data: ArrayBuffer }; body: { family: string; data: ArrayBuffer; bold: ArrayBuffer } };
+  look: { from: string; to: string; dark: string; brand: string; heading: { family: string; data: ArrayBuffer }; body: { family: string; data: ArrayBuffer; bold: ArrayBuffer } };
   logo: Buffer;
   qr: Buffer | null;
 };
@@ -31,7 +31,7 @@ function register(family: string, fonts: { data: ArrayBuffer; fontWeight: number
 const MUTED = "#5b6f6a";
 const RULE = "#bfd0c9";
 
-/** A4 invoice in the website's look: teal top bar, logo + brand, DIN-like address block, table, VAT, bank + GiroCode. */
+/** A4 invoice in the website's look: teal → dark green top bar, logo + brand, DIN-like address block, table, VAT, bank + GiroCode. */
 export async function renderInvoicePdf(d: InvoicePdf): Promise<Buffer> {
   const heading = `${d.look.heading.family} (Rechnung)`;
   const body = `${d.look.body.family} (Rechnung)`;
@@ -58,7 +58,16 @@ export async function renderInvoicePdf(d: InvoicePdf): Promise<Buffer> {
   const doc = (
     <Document title={`Rechnung ${d.number}`} author={d.sender.lines[0] ?? d.look.brand} language="de">
       <Page size="A4" style={s.page}>
-        <View fixed style={{ height: 6, backgroundColor: d.look.color, marginHorizontal: -56 }} />
+        {/* top bar like the e-mails: teal → dark green (595.28 pt = A4 width) */}
+        <Svg fixed width={595.28} height={6} style={{ marginHorizontal: -56 }}>
+          <Defs>
+            <LinearGradient id="bar" x1="0" y1="0" x2="1" y2="0">
+              <Stop offset="0" stopColor={d.look.from} />
+              <Stop offset="1" stopColor={d.look.to} />
+            </LinearGradient>
+          </Defs>
+          <Rect x="0" y="0" width="595.28" height="6" fill="url(#bar)" />
+        </Svg>
 
         {/* Logo + brand, sender */}
         <View style={{ flexDirection: "row", justifyContent: "space-between", marginTop: 30 }}>

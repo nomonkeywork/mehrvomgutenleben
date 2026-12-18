@@ -44,7 +44,7 @@
   --color-primary-content: #f4f8f6;
   --color-secondary: oklch(89.6% 0.0631 170.97);
   --color-secondary-content: #133b38;
-  --color-accent: oklch(64.6% 0.2588 2.9);
+  --color-accent: #dc006a; /* site pink darkened for 4.9:1 with white text */
   --color-accent-content: #ffffff;
   --color-base-100: #ffffff;
   --color-base-200: #f4f8f6;
@@ -122,8 +122,8 @@
   --mvgl-primary: #1f7265;
   --mvgl-teal: #b3ebd7;
   --mvgl-nav: #e9f1ee;
-  --mvgl-accent: #ff067f;
-  --mvgl-accent-hover: #dc006a;
+  --mvgl-accent: #dc006a; /* site pink #ff067f darkened for 4.9:1 with white text */
+  --mvgl-accent-hover: #b80058;
   /* "angefragt" everywhere (badges, calendar): white text on it 5:1 */
   --mvgl-pending: #a45e00;
 }

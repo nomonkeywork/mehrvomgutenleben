@@ -36,7 +36,7 @@ A solo practice with a personal, warm voice (du-form, Meike's own story as someo
 ## Brand Commitments
 
 - Name "Mehr vom guten Leben", brain logo (`public/images/logo-brain.png`).
-- Corporate teal (secondary) and the pink CTA colour were chosen by the client. Pink is for the main action on a screen only, never decoration (confirmed for the admin).
+- Corporate teal (secondary) and the pink CTA colour were chosen by the client. Pink is for the main action on a screen only, never decoration (confirmed for the admin). In the admin the pink is darkened to #dc006a so white button text passes AA (approved 2026-12-18).
 - German copy is kept verbatim from the original site; no gendered forms in Meike's own job title ("Heilpraktikerin").
 - Voice: warm, calm, du-form.
 

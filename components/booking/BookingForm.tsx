@@ -5,9 +5,9 @@ import { useSearchParams } from "next/navigation";
 import NextLink from "next/link";
 import type { Link } from "@/lib/content";
 import type { booking } from "@/lib/content/termin-buchen";
-import { WEEKDAY_LONG, WEEKDAY_SHORT, formatSlot, serviceById, shortDate, upcomingDays, type Day, type Hours, type Service } from "@/lib/schedule";
+import { WEEKDAY_LONG, WEEKDAY_SHORT, calendarDays, formatSlot, serviceById, shortDate, type Block, type CalDay, type Hours, type Service } from "@/lib/schedule";
 
-type Props = { copy: typeof booking; emailLink: Link; phoneLink: Link; services: Service[]; hours: Hours };
+type Props = { copy: typeof booking; emailLink: Link; phoneLink: Link; services: Service[]; hours: Hours; blocks: Block[] };
 
 type Status = { state: "idle" | "sending" | "sent" } | { state: "error"; code: string };
 
@@ -28,9 +28,9 @@ function BookingFromUrl(props: Props) {
   return <Form key={params.toString()} {...props} initialService={service} initialSlot={params.get("slot") ?? ""} />;
 }
 
-function Form({ copy, emailLink, phoneLink, services, hours, initialService, initialSlot }: Props & { initialService: string; initialSlot: string }) {
-  const [days] = useState<Day[]>(() => upcomingDays(new Date(), hours));
-  const offered = (id: string) => days.some((d) => d.slots.some((s) => s.id === id));
+function Form({ copy, emailLink, phoneLink, services, hours, blocks, initialService, initialSlot }: Props & { initialService: string; initialSlot: string }) {
+  const [days] = useState<CalDay[]>(() => calendarDays(new Date(), hours, blocks));
+  const offered = (id: string) => days.some((d) => d.slots.some((s) => s.id === id && s.state === "free"));
   const [serviceId, setServiceId] = useState(initialService);
   const [slot, setSlot] = useState(offered(initialSlot) ? initialSlot : "");
   const [status, setStatus] = useState<Status>({ state: "idle" });
@@ -72,7 +72,7 @@ function Form({ copy, emailLink, phoneLink, services, hours, initialService, ini
   }
 
   const errorText = status.state === "error" ? (copy.errors[status.code as keyof typeof copy.errors] ?? copy.errors.send_failed) : "";
-  const offline = status.state === "error" && ["not_configured", "send_failed", "network"].includes(status.code);
+  const offline = status.state === "error" && ["not_configured", "send_failed", "network", "too_many"].includes(status.code);
   const mailto = `${emailLink.href}?subject=${encodeURIComponent(`Terminanfrage: ${service.title}`)}&body=${encodeURIComponent(
     service.needsSlot && slot ? `Wunschtermin: ${formatSlot(slot)}\n\n` : "",
   )}`;
@@ -83,29 +83,48 @@ function Form({ copy, emailLink, phoneLink, services, hours, initialService, ini
         {service.needsSlot ? (
           <fieldset id="slot-picker" tabIndex={-1} aria-describedby="slot-legend-note" className="outline-none">
             <legend className="text-lg font-semibold">{copy.slotsTitle}</legend>
-            <div className="mt-5 grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3 xl:grid-cols-6">
+            <div className="mt-5 grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-4 xl:grid-flow-col xl:auto-cols-fr xl:grid-cols-none">
               {days.map((d) => (
-                <div key={d.date} role="group" aria-label={`${WEEKDAY_LONG[d.weekday]}, ${shortDate(d.date)}`}>
+                <div key={d.date} role="group" aria-label={`${WEEKDAY_LONG[d.weekday]}, ${shortDate(d.date)}${d.closed ? `, ${copy.closed}` : ""}`} className={d.closed ? "col-span-2 sm:col-span-1" : undefined}>
                   <p className="border-b border-base-300 pb-2">
                     <span className="block text-sm font-semibold uppercase tracking-wider">{WEEKDAY_SHORT[d.weekday]}</span>
                     <span className="text-sm text-base-content/60">{shortDate(d.date)}</span>
                   </p>
-                  <div className="mt-3 grid gap-2">
-                    {d.slots.map((s) => (
-                      <label
-                        key={s.id}
-                        className={`cursor-pointer rounded-field border border-base-300 bg-base-200 py-2.5 text-center text-sm tabular-nums transition-colors hover:border-base-content/40 has-[:checked]:border-neutral has-[:checked]:bg-neutral has-[:checked]:text-neutral-content has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-primary ${s.evening ? "border-b-4 border-b-base-content/50" : ""}`}
-                      >
-                        <input type="radio" name="slot" value={s.id} checked={slot === s.id} onChange={() => setSlot(s.id)} className="sr-only" />
-                        {s.time}
-                        {s.evening && <span className="sr-only"> ({copy.evening})</span>}
-                      </label>
-                    ))}
-                  </div>
+                  {d.closed ? (
+                    <p className="mt-3 hyphens-auto rounded-field border border-dashed border-base-300 px-1 py-2.5 text-center text-sm text-base-content/50 xl:text-xs">{copy.closed}</p>
+                  ) : (
+                    <div className="mt-3 grid gap-2">
+                      {d.slots.map((s) =>
+                        s.state === "free" ? (
+                          <label
+                            key={s.id}
+                            className={`cursor-pointer rounded-field border border-base-300 bg-base-200 py-2.5 text-center text-sm tabular-nums transition-colors hover:border-base-content/40 has-[:checked]:border-neutral has-[:checked]:bg-neutral has-[:checked]:text-neutral-content has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-primary ${s.evening ? "border-b-4 border-b-base-content/50" : ""}`}
+                          >
+                            <input type="radio" name="slot" value={s.id} checked={slot === s.id} onChange={() => setSlot(s.id)} className="sr-only" />
+                            {s.time}
+                            {s.evening && <span className="sr-only"> ({copy.evening})</span>}
+                          </label>
+                        ) : (
+                          <p
+                            key={s.id}
+                            className={`rounded-field border py-2.5 text-center text-sm tabular-nums ${s.state === "booked" ? "border-base-300 bg-base-300/60 text-base-content/45 line-through" : "border-transparent text-base-content/25"}`}
+                          >
+                            {s.time}
+                            <span className="sr-only"> ({copy.legend[s.state]})</span>
+                          </p>
+                        ),
+                      )}
+                    </div>
+                  )}
                 </div>
               ))}
             </div>
-            <p id="slot-legend-note" className="mt-5 text-sm text-base-content/60">{copy.eveningNote}</p>
+            <ul className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-sm text-base-content/70" aria-label="Legende">
+              <li className="flex items-center gap-2"><span aria-hidden className="size-3.5 rounded-sm border border-base-300 bg-base-200" />{copy.legend.free}</li>
+              <li className="flex items-center gap-2"><span aria-hidden className="size-3.5 rounded-sm border border-base-300 bg-base-300/60" /><span className="line-through">{copy.legend.booked}</span></li>
+              <li className="flex items-center gap-2"><span aria-hidden className="size-3.5 rounded-sm border border-dashed border-base-300" />{copy.legend.unavailable}</li>
+            </ul>
+            <p id="slot-legend-note" className="mt-3 text-sm text-base-content/60">{copy.eveningNote}</p>
             <p className="mt-6 text-lg font-medium" aria-live="polite">{slot ? `${copy.chosen} ${formatSlot(slot)}` : copy.noneChosen}</p>
           </fieldset>
         ) : (

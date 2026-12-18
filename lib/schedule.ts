@@ -118,3 +118,55 @@ export function berlinWeekday(now: Date): number {
   const [y, m, d] = berlinDate(now).split("-").map(Number);
   return new Date(Date.UTC(y, m - 1, d, 12)).getUTCDay();
 }
+
+// ── Appointments ────────────────────────────────────────────────────────────
+// A confirmed request (CMS "Terminanfragen", status "bestaetigt") blocks its time; only start + length reach the browser.
+export type Block = { slot: string; minutes: number };
+export type SlotState = "free" | "booked" | "unavailable";
+export type CalSlot = { id: string; time: string; evening: boolean; state: SlotState };
+export type CalDay = { date: string; weekday: number; closed: boolean; slots: CalSlot[] };
+
+/** Minutes a service takes in the calendar, from its duration text ("1 Std. 30 Min." → 90). Packages and unknown: 60. */
+export function serviceMinutes(s?: Pick<Service, "duration">): number {
+  const t = s?.duration ?? "";
+  return Number(t.match(/(\d+)\s*Std/)?.[1] ?? 0) * 60 + Number(t.match(/(\d+)\s*Min/)?.[1] ?? 0) || 60;
+}
+
+/** Whether a slot (one SLOT_STEP_MIN long) overlaps a confirmed appointment. */
+export function isBlocked(id: string, blocks: Block[]): boolean {
+  const [date, time] = id.split("T");
+  const start = toMin(time);
+  return blocks.some((b) => {
+    const [d, t] = b.slot.split("T");
+    return d === date && toMin(t) < start + SLOT_STEP_MIN && toMin(t) + b.minutes > start;
+  });
+}
+
+/** The DAYS_SHOWN bookable days (as upcomingDays) plus closed dates in between, on one shared time grid:
+ *  each cell free, booked, or unavailable (outside that day's hours / closed). Weekdays without hours are left out. */
+export function calendarDays(now: Date, h: Hours = defaultHours, blocks: Block[] = []): CalDay[] {
+  const open = upcomingDays(now, h);
+  const last = open.at(-1)?.date ?? "";
+  const grid = [...new Set(open.flatMap((day) => day.slots.map((s) => s.time)))].sort();
+  const [y, m, d] = berlinDate(now).split("-").map(Number);
+  const days: CalDay[] = [];
+  for (let i = 1; i <= 21; i++) {
+    const day = new Date(Date.UTC(y, m - 1, d + i, 12));
+    const date = day.toISOString().slice(0, 10);
+    if (date > last) break;
+    const weekday = day.getUTCDay();
+    if (!h.weeklyHours[weekday]) continue;
+    const offered = open.find((o) => o.date === date);
+    days.push({
+      date,
+      weekday,
+      closed: !offered,
+      slots: grid.map((time) => {
+        const id = `${date}T${time}`;
+        const state: SlotState = !offered?.slots.some((s) => s.id === id) ? "unavailable" : isBlocked(id, blocks) ? "booked" : "free";
+        return { id, time, evening: time >= EVENING_FROM, state };
+      }),
+    });
+  }
+  return days;
+}

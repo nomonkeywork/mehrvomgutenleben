@@ -2,7 +2,7 @@ import config from "@payload-config";
 import { cacheLife, cacheTag } from "next/cache";
 import { draftMode } from "next/headers";
 import { getPayload } from "payload";
-import type { Service } from "@/lib/schedule";
+import type { Block, Service } from "@/lib/schedule";
 import { registry, type Slug } from "./registry";
 import { fromCms } from "./schema";
 
@@ -22,10 +22,23 @@ export async function getContent<S extends Slug>(slug: S): Promise<Content<S>> {
   return doc.updatedAt ? fromCms(doc, defaults) : defaults;
 }
 
-/** Bookable services and opening hours in the shape lib/schedule.ts works with. */
+/** Confirmed appointments (CMS "Terminanfragen"), only start + length. Cleared with the cms tag on every save. */
+async function getBlocks(): Promise<Block[]> {
+  "use cache";
+  cacheTag("cms");
+  cacheLife("max");
+  if (!process.env.DATABASE_URL) return [];
+  const payload = await getPayload({ config });
+  // shortcut: newest 500 confirmed only; past ones don't matter, add a date filter if that ever gets close
+  const { docs } = await payload.find({ collection: "bookings", where: { status: { equals: "bestaetigt" } }, select: { slot: true, minutes: true }, sort: "-slot", limit: 500, depth: 0 });
+  return docs.flatMap((d) => (d.slot ? [{ slot: String(d.slot), minutes: Number(d.minutes) || 60 }] : []));
+}
+
+/** Bookable services, opening hours and confirmed appointments in the shape lib/schedule.ts works with. */
 export async function getSchedule() {
-  const t = await getContent("termine");
+  const [t, blocks] = await Promise.all([getContent("termine"), getBlocks()]);
   return {
+    blocks,
     services: t.services as Service[],
     hours: {
       weeklyHours: t.hours.map((h) => (h.start && h.end ? ([h.start, h.end] as [string, string]) : null)),

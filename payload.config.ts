@@ -6,6 +6,7 @@ import { vercelBlobStorage } from "@payloadcms/storage-vercel-blob";
 import { buildConfig } from "payload";
 import { de } from "payload/i18n/de";
 import sharp from "sharp";
+import { Bookings } from "./cms/collections/Bookings";
 import { Media } from "./cms/collections/Media";
 import { Users } from "./cms/collections/Users";
 import { globals } from "./cms/globals";
@@ -44,7 +45,7 @@ export default buildConfig({
     },
   },
   i18n: { supportedLanguages: { de }, fallbackLanguage: "de" },
-  collections: [Media, Users],
+  collections: [Bookings, Media, Users],
   globals,
   secret: process.env.PAYLOAD_SECRET || "",
   typescript: { autoGenerate: false },

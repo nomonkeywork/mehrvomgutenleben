@@ -17,7 +17,7 @@ export async function generateMetadata(): Promise<Metadata> {
 const singleServices = ["kennenlernen", "erstgespraech", "einzelsitzung"];
 
 export default async function TerminBuchen() {
-  const [{ page, booking }, { phone, email }, { services, hours }] = await Promise.all([
+  const [{ page, booking }, { phone, email }, { services, hours, blocks }] = await Promise.all([
     getContent("termin-buchen"), getContent("website"), getSchedule(),
   ]);
   return (
@@ -65,7 +65,7 @@ export default async function TerminBuchen() {
 
       <Section id="buchen" labelledBy="book-title">
         <SectionHeading id="book-title" eyebrow={page.book.eyebrow} title={page.book.title} intro={page.book.intro} />
-        <BookingForm copy={booking} emailLink={email} phoneLink={phone} services={services} hours={hours} />
+        <BookingForm copy={booking} emailLink={email} phoneLink={phone} services={services} hours={hours} blocks={blocks} />
       </Section>
 
       <Section tone="ground" labelledBy="start-title">

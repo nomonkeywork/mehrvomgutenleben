@@ -114,6 +114,7 @@ export const registry = {
       "booking.legend.booked": { label: "belegt" },
       "booking.legend.unavailable": { label: "nicht verfügbar" },
       "booking.closed": { label: "Tag geschlossen" },
+      "picker.booked": { label: "belegt" },
     },
   },
   termine: {

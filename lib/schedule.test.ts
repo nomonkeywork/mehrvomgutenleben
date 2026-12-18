@@ -41,7 +41,7 @@ test("formats slot in German", () => {
   assert.equal(formatSlot("2026-12-21T09:00"), "Montag, 21.12.2026, 09:00 Uhr");
 });
 
-import { calendarDays, isBlocked, serviceMinutes } from "./schedule.ts";
+import { calendarDays, isBlocked, pickerTimes, serviceMinutes } from "./schedule.ts";
 
 test("service length from the duration text", () => {
   assert.equal(serviceMinutes({ duration: "1 Std. 30 Min." }), 90);
@@ -69,4 +69,13 @@ test("calendar: six bookable days, holidays in between shown closed, weekends le
   assert.equal(mon.slots.find((s) => s.time === "09:00")!.state, "free");
   assert.equal(mon.slots.find((s) => s.time === "18:00")!.state, "unavailable"); // Mo closes at 18:00
   assert.equal(tue.slots.find((s) => s.time === "19:00")!.state, "free"); // Di open until 20:00
+});
+
+test("hero widget: taken times stay visible, struck through; a free one is always offered", () => {
+  const mon = upcomingDays(lateThursdayUtc).find((d) => d.date === "2026-12-21")!; // 09:00–17:00
+  const at = (t: string, minutes = 60) => ({ slot: `2026-12-21T${t}`, minutes });
+  assert.deepEqual(pickerTimes(mon.slots, [at("12:00")]).map((s) => `${s.time}${s.taken ? "x" : ""}`), ["09:00", "12:00x", "14:00", "17:00"]);
+  const most = pickerTimes(mon.slots, [at("09:00"), at("12:00"), at("14:00"), at("17:00"), at("16:00")]); // 15:00 still free
+  assert.deepEqual(most.map((s) => `${s.time}${s.taken ? "x" : ""}`), ["09:00x", "12:00x", "14:00x", "15:00"]);
+  assert.ok(pickerTimes(mon.slots, [at("09:00", 9 * 60)]).every((s) => s.taken)); // fully booked
 });

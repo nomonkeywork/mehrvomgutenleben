@@ -22,7 +22,8 @@ npm run lint && npm test && npm run build
 - The admin user is created on startup from `USER_ADMIN` / `PW_ADMIN` if it doesn't exist (changing `PW_ADMIN` later does not change the password; do that in the admin).
 - One CMS page ("global") per site page, one tab per section: Website & Navigation, Startseite, Online Therapie, Verhaltenstherapie, ADHS-Therapie, Für Unternehmen, Über mich, Termin buchen, Leistungen & Sprechzeiten, Impressum & Datenschutz, Bilder. Images: media library (`Bilder (Mediathek)`), Vercel Blob in production.
 - The edit fields are generated from the content in `lib/content/` (`cms/registry.ts` → `cms/schema.ts`), which is also the seed and the fallback until a page is saved (or when there is no database). New content field: add it to `lib/content/`, then `npm run payload -- migrate:create <name>`.
-- Pages are prerendered and cached (`'use cache'` + tag `cms`); every save in the admin clears the tag (`cms/revalidate.ts`).
+- Pages are prerendered and cached (`'use cache'` + tag `cms`); every publish in the admin clears the tag (`cms/revalidate.ts`).
+- Visual editor: the "Live-Vorschau" button in a CMS page opens the site side by side (mobile/tablet/desktop sizes). Edits autosave as a **draft** and show in the preview within a second; the public site changes only on "Änderungen veröffentlichen". The preview runs through `/next/preview` (admins only, turns on Next.js draft mode); "Vorschau beenden" in the banner leaves it.
 - Roles: `admin` (everything), `user` (own account only). Only admins create users; there is no public sign-up.
 - Payload CLI: `npm run payload -- <cmd>` (preloads `scripts/cli-assets.mjs` so image imports work outside Next.js).
 

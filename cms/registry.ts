@@ -15,52 +15,61 @@ const hhmm = (v: unknown) => (!v || /^([01]\d|2[0-3]):[0-5]\d$/.test(String(v)) 
 const ymd = (v: unknown) => (/^\d{4}-\d{2}-\d{2}$/.test(String(v ?? "")) ? true : "Bitte als JJJJ-MM-TT eingeben, z. B. 2026-12-24");
 const COMMON = { "meta.title": { admin: { description: "Titel im Browser-Tab und bei Google" } } };
 
-type Entry = { label: string; defaults: Record<string, unknown>; tabs?: Record<string, string>; overrides?: Overrides; flat?: boolean };
+type Entry = { label: string; path: string; defaults: Record<string, unknown>; tabs?: Record<string, string>; overrides?: Overrides; flat?: boolean };
 
 export const registry = {
   website: {
     label: "Website & Navigation",
+    path: "/",
     defaults: { site, nav, navCta, phone, email, footer },
     tabs: { site: "Allgemein", nav: "Hauptmenü", navCta: "Menü-Button", phone: "Telefon", email: "E-Mail", footer: "Footer" },
   },
   startseite: {
     label: "Startseite",
+    path: "/",
     defaults: { hero, welcome, adhs, benefits, services, approach, process, business, testimonials, ctaBand },
     tabs: { hero: "Kopfbereich", welcome: "Willkommen", adhs: "ADHS", benefits: "ADHS-Karten", services: "Therapie & Coaching", approach: "Mein Ansatz", process: "So funktioniert es", business: "Für Unternehmen", testimonials: "Stimmen", ctaBand: "Abschluss-Banner" },
     overrides: { "services.groups.items": { admin: { description: "Nummern der Einträge oben (0 = erster Eintrag)" } } },
   },
   "online-therapie": {
     label: "Online Therapie",
+    path: "/online-therapie",
     defaults: onlineTherapie,
     tabs: { meta: "SEO", header: "Kopfbereich", features: "Merkmale", hilfe: "Wobei ich helfe", angebot: "Angebot", kosten: "Preise", pakete: "Pakete", vorteile: "Vorteile", start: "So starten wir", faq: "FAQ" },
   },
   verhaltenstherapie: {
     label: "Verhaltenstherapie",
+    path: "/online-therapie/verhaltenstherapie",
     defaults: verhaltenstherapie,
     tabs: { meta: "SEO", header: "Kopfbereich", methoden: "Methoden", hilfe: "Wobei ich helfe", pakete: "Pakete", faq: "FAQ" },
   },
   "adhs-therapie": {
     label: "ADHS-Therapie",
+    path: "/online-therapie/adhs-therapie",
     defaults: adhsTherapie,
     tabs: { meta: "SEO", header: "Kopfbereich", verstehen: "ADHS verstehen", ablauf: "Ablauf", pakete: "Pakete", geschichte: "Meine Geschichte", faq: "FAQ" },
   },
   unternehmen: {
     label: "Für Unternehmen",
+    path: "/unternehmen",
     defaults: { meta: u.meta, hero: u.hero, challenges: u.challenges, mhfa: u.mhfa, audiences: u.audiences, collaboration: u.collaboration, course: u.course, courseGoal: u.courseGoal, courseContents: u.courseContents, formats: u.formats, organisation: u.organisation, faq: u.faq },
     tabs: { meta: "SEO", hero: "Kopfbereich", challenges: "Herausforderungen", mhfa: "MHFA", audiences: "Zielgruppen", collaboration: "Zusammenarbeit", course: "Kurs", courseGoal: "Kursziel", courseContents: "Kursinhalte", formats: "Formate", organisation: "Organisation", faq: "FAQ" },
   },
   "ueber-mich": {
     label: "Über mich",
+    path: "/ueber-mich",
     defaults: { meta: m.meta, hero: m.hero, story: m.story, adhs: m.adhs, qualifications: m.qualifications, workStyle: m.workStyle, languages: m.languages },
     tabs: { meta: "SEO", hero: "Kopfbereich", story: "Meine Geschichte", adhs: "ADHS", qualifications: "Qualifikationen", workStyle: "Arbeitsweise", languages: "Sprachen" },
   },
   "termin-buchen": {
     label: "Termin buchen",
+    path: "/termin-buchen",
     defaults: { page, booking, picker },
     tabs: { page: "Seite", booking: "Buchungsformular", picker: "Termin-Widget (Startseite)" },
   },
   termine: {
     label: "Leistungen & Sprechzeiten",
+    path: "/termin-buchen",
     defaults: {
       services: bookingServices,
       hours: WEEKDAY_LONG.map((day, i) => ({ day, start: weeklyHours[i]?.[0] ?? "", end: weeklyHours[i]?.[1] ?? "" })),
@@ -80,12 +89,14 @@ export const registry = {
   },
   rechtliches: {
     label: "Impressum & Datenschutz",
+    path: "/impressum",
     defaults: { impressum, datenschutz },
     tabs: { impressum: "Impressum", datenschutz: "Datenschutz" },
     overrides: { "impressum.value": { label: "Absatz" }, "datenschutz.value": { label: "Absatz" } },
   },
   bilder: {
     label: "Bilder",
+    path: "/",
     defaults: images,
     flat: true,
     overrides: {

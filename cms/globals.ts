@@ -3,15 +3,22 @@ import { admins, anyone } from "./access";
 import { registry, slugs } from "./registry";
 import { fieldsFrom, tabsFrom, type Overrides } from "./schema";
 import { revalidateContent } from "./revalidate";
+import { previewUrl } from "./preview";
 
-type E = { label: string; defaults: Record<string, unknown>; tabs?: Record<string, string>; overrides?: Overrides; flat?: boolean };
+type E = { label: string; path: string; defaults: Record<string, unknown>; tabs?: Record<string, string>; overrides?: Overrides; flat?: boolean };
 
 export const globals: GlobalConfig[] = slugs.map((slug) => {
   const e = registry[slug] as E;
   return {
     slug,
     label: e.label,
-    admin: { group: slug === "website" || slug === "bilder" || slug === "termine" || slug === "rechtliches" ? "Allgemein" : "Seiten" },
+    admin: {
+      group: slug === "website" || slug === "bilder" || slug === "termine" || slug === "rechtliches" ? "Allgemein" : "Seiten",
+      // side-by-side preview of the page this content appears on; drafts autosave into it
+      livePreview: { url: () => previewUrl(e.path) },
+      preview: () => previewUrl(e.path),
+    },
+    versions: { max: 50, drafts: { autosave: { interval: 800 } } },
     access: { read: anyone, update: admins },
     hooks: { afterChange: [revalidateContent] },
     fields: e.flat

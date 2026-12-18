@@ -58,7 +58,7 @@ export const InvoiceSettings: GlobalConfig = {
       name: "absender",
       label: "Absender (Name und Anschrift, eine Zeile pro Angabe)",
       type: "textarea",
-      defaultValue: "Meike Schumann\nHeilpraktiker*in für Psychotherapie\nKnibbeshof 7\n30900 Wedemark", // from the Impressum
+      defaultValue: "Meike Schumann\nHeilpraktikerin für Psychotherapie\nKnibbeshof 7\n30900 Wedemark", // from the Impressum
       admin: { rows: 4 },
     },
     {
@@ -228,7 +228,7 @@ async function invoicePdf(req: PayloadRequest, inv: Inv) {
     bank: { holder: s.kontoinhaber || senderLines[0] || "", name: s.bank ?? "", iban: iban.replace(/(.{4})/g, "$1 ").trim(), bic: s.bic ?? "", reference },
     note: s.hinweis ?? "",
     closing: s.abschluss ?? "",
-    look: { color: p.teal, dark: p.dark, brand: website.site.brand, heading: { family: heading, data: h400 }, body: { family: body, data: b400, bold: b600 } },
+    look: { from: p.mint, to: p.teal, dark: p.dark, brand: website.site.brand, heading: { family: heading, data: h400 }, body: { family: body, data: b400, bold: b600 } },
     logo: fs.readFileSync(path.join(process.cwd(), "public/images/logo-brain.png")),
     qr,
   });

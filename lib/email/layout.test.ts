@@ -4,7 +4,7 @@ import { renderEmail } from "./layout.ts";
 import { bookingIdFrom, bookingToken } from "./bookingToken.ts";
 
 process.env.PAYLOAD_SECRET = "test-secret";
-const look = { color: "#2a7570", logoUrl: "https://x.de/logo.png", siteUrl: "https://x.de", brand: "Mehr vom guten Leben" };
+const look = { from: "#bfeadb", to: "#2a7570", cta: "#e6007e", logoUrl: "https://x.de/logo.png", siteUrl: "https://x.de", brand: "Mehr vom guten Leben" };
 
 test("placeholders, bold and line breaks; values are escaped", () => {
   const m = renderEmail(

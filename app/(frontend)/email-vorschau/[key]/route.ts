@@ -1,7 +1,6 @@
 import { getContent } from "@/cms/content";
-import { bookingVars, buildMail } from "@/cms/mail";
+import { bookingVars, buildMail, mailColors } from "@/cms/mail";
 import { EMAIL_INFO, type EmailKey } from "@/lib/content/emails";
-import { toHex } from "@/lib/social/color";
 
 // Live preview of a booking e-mail with sample data (admin → Termine → E-Mail-Vorlagen). In draft mode it shows the
 // unsaved wording; it reloads after every (auto)save of the template.
@@ -14,7 +13,7 @@ export async function GET(_: Request, { params }: { params: Promise<{ key: strin
   if (!(key in EMAIL_INFO)) return new Response("Unbekannte Vorlage", { status: 404 });
   const [emails, design, website] = await Promise.all([getContent("emails"), getContent("design"), getContent("website")]);
   const mail = buildMail(
-    { emails, color: toHex(design.colors.primary) ?? "#2a7570", brand: website.site.brand, siteEmail: "" },
+    { emails, colors: mailColors(design), brand: website.site.brand, siteEmail: "" },
     key as EmailKey,
     { ...bookingVars(sample, "Montag, 11.01.2027, 09:00 Uhr"), rechnungsnummer: "2027-001", betrag: "225,00 €", faellig: "26.01.2027" },
     sample,

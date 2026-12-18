@@ -3,10 +3,10 @@ import { admins } from "./access";
 import { registry } from "./registry";
 import { fromCms } from "./schema";
 import { EMAIL_INFO, type EmailKey } from "@/lib/content/emails";
-import { renderEmail, type MailVars } from "@/lib/email/layout";
+import { renderEmail, type MailLook, type MailVars } from "@/lib/email/layout";
 import { bookingToken } from "@/lib/email/bookingToken";
 import { formatSlot } from "@/lib/schedule";
-import { toHex } from "@/lib/social/color";
+import { palette } from "@/lib/social/render";
 
 const EMAIL_RE = /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]{2,}$/;
 const validEmail = (v: unknown) => (!v || EMAIL_RE.test(String(v)) ? true : "Bitte eine gültige E-Mail-Adresse eingeben");
@@ -39,7 +39,14 @@ export type MailBooking = { id: number | string; name?: string | null; email?: s
 export const siteUrl = () =>
   (process.env.NEXT_PUBLIC_SERVER_URL || (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3000")).replace(/\/$/, "");
 
-type Content = { emails: typeof registry.emails.defaults; color: string; brand: string; siteEmail: string };
+type Content = { emails: typeof registry.emails.defaults; colors: MailColors; brand: string; siteEmail: string };
+type MailColors = Pick<MailLook, "from" | "to" | "cta">;
+
+/** Theme colours of the mails (Design page): top bar secondary → primary, button accent. */
+export const mailColors = (design: Parameters<typeof palette>[0]): MailColors => {
+  const p = palette(design);
+  return { from: p.mint, to: p.teal, cta: p.pink };
+};
 
 /** Template texts, theme colour and brand as published in the CMS (defaults until first saved). */
 async function content(payload: Payload): Promise<Content> {
@@ -49,7 +56,7 @@ async function content(payload: Payload): Promise<Content> {
     return (doc?.updatedAt ? fromCms(doc, defaults) : defaults) as (typeof registry)[S]["defaults"];
   };
   const [emails, design, website] = await Promise.all([load("emails"), load("design"), load("website")]);
-  return { emails, color: toHex(design.colors.primary) ?? "#2a7570", brand: website.site.brand, siteEmail: website.email.href.replace(/^mailto:/, "") };
+  return { emails, colors: mailColors(design), brand: website.site.brand, siteEmail: website.email.href.replace(/^mailto:/, "") };
 }
 
 export const bookingVars = (b: MailBooking, alterTermin = ""): MailVars => ({
@@ -70,7 +77,7 @@ export function buildMail(c: Content, key: EmailKey, vars: MailVars, booking: Pi
   const defaults = registry.emails.defaults;
   const copy = Object.fromEntries(Object.entries(defaults[key]).map(([f, d]) => [f, (c.emails[key] as Record<string, string | undefined>)[f] ?? d])) as typeof defaults.anfrage;
   const common = { signatur: c.emails.allgemein.signatur ?? defaults.allgemein.signatur, hinweis: c.emails.allgemein.hinweis ?? defaults.allgemein.hinweis };
-  const look = { color: c.color, logoUrl: `${base}/images/logo-brain.png`, siteUrl: base, brand: c.brand };
+  const look = { ...c.colors, logoUrl: `${base}/images/logo-brain.png`, siteUrl: base, brand: c.brand };
   return info.to === "kunde"
     ? renderEmail(copy, vars, look, { url, ...common })
     : renderEmail(copy, vars, look, { url, hinweis: "Automatische Benachrichtigung der Website." });

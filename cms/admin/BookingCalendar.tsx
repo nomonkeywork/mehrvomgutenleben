@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Suspense, use, useCallback, useEffect, useState } from "react";
 import { browser } from "react-dom";
 import { WEEKDAY_SHORT, berlinDate, formatSlot, shortDate, type Block } from "@/lib/schedule";
+import { Chevron } from "./Chevron";
 
 // Above the "Terminanfragen" list: open requests to accept/decline, and a week calendar with
 // Sprechzeiten (grey = closed), confirmed (green) and requested (amber) appointments, and times blocked in iCloud (striped).
@@ -18,7 +19,7 @@ const addDays = (date: string, n: number) => {
   return new Date(Date.UTC(y, m - 1, d + n, 12)).toISOString().slice(0, 10);
 };
 const mondayOf = (date: string) => addDays(date, -((new Date(`${date}T12:00Z`).getUTCDay() + 6) % 7));
-const COLORS = { bestaetigt: "var(--theme-success-500)", angefragt: "var(--theme-warning-500)" } as const;
+const COLORS = { bestaetigt: "var(--theme-success-500)", angefragt: "var(--mvgl-pending)" } as const;
 const STRIPES = "repeating-linear-gradient(135deg, var(--theme-elevation-200) 0 5px, transparent 5px 10px)";
 const hhmm = (m: number) => `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
 
@@ -84,6 +85,7 @@ function Calendar() {
   }
 
   const days = Array.from({ length: 7 }, (_, i) => addDays(week, i));
+  const today = berlinDate(new Date());
   const hoursOf = (date: string) => {
     const h = termine.hours?.[new Date(`${date}T12:00Z`).getUTCDay()];
     const closed = termine.closedDates?.some((c) => c.value === date);
@@ -95,20 +97,22 @@ function Calendar() {
   const rows = Array.from({ length: last - first }, (_, i) => first + i);
 
   return (
-    <div style={{ display: "grid", gap: 24, marginBottom: 32 }}>
+    <div className="gutter--left gutter--right" style={{ display: "grid", gap: 24, marginBottom: 32 }}>
       <section>
-        <h3 style={{ margin: "0 0 8px" }}>Offene Anfragen ({open.length})</h3>
+        <h3 className="mvgl-title" style={{ margin: "0 0 8px", fontSize: 22 }}>Offene Anfragen ({open.length})</h3>
         {open.length === 0 ? (
           <p style={{ color: "var(--theme-elevation-500)", margin: 0 }}>Keine offenen Anfragen.</p>
         ) : (
           <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "grid", gap: 8 }}>
             {open.map((b) => (
-              <li key={b.id} style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 12, padding: "10px 14px", border: "1px solid var(--theme-elevation-150)", borderRadius: 4 }}>
-                <a href={`/admin/collections/bookings/${b.id}`} style={{ flex: "1 1 280px", color: "inherit" }}>
-                  <span title="angefragt" style={{ display: "inline-block", width: 10, height: 10, marginRight: 8, background: COLORS.angefragt }} />
-                  <strong>{b.slot ? formatSlot(b.slot) : "ohne Termin"}</strong> · {b.service} · {b.name} <span style={{ color: "var(--theme-elevation-500)" }}>{b.email}</span>
-                </a>
-                <Button buttonStyle="primary" size="small" margin={false} disabled={busy === b.id} onClick={() => decide(b, "bestaetigt")}>Annehmen</Button>
+              <li key={b.id} style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 12, padding: "10px 14px", border: "1px solid var(--theme-elevation-150)", borderRadius: 8, background: "var(--theme-elevation-0)" }}>
+                <Link href={`/admin/collections/bookings/${b.id}`} prefetch={false} style={{ flex: "1 1 280px", minWidth: 0, color: "inherit", textDecoration: "none" }}>
+                  <span style={{ display: "block", fontSize: 15, fontWeight: 600 }}>{b.name}</span>
+                  <span style={{ display: "block", color: "var(--theme-elevation-550)" }}>
+                    {[b.slot ? formatSlot(b.slot) : "Termin nach Absprache", b.service, b.email].filter(Boolean).join(" · ")}
+                  </span>
+                </Link>
+                <Button buttonStyle="primary" className="mvgl-btn-teal" size="small" margin={false} disabled={busy === b.id} onClick={() => decide(b, "bestaetigt")}>Annehmen</Button>
                 <Button buttonStyle="secondary" size="small" margin={false} disabled={busy === b.id} onClick={() => decide(b, "abgelehnt")}>Ablehnen</Button>
               </li>
             ))}
@@ -118,10 +122,10 @@ function Calendar() {
 
       <section>
         <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 12, marginBottom: 8 }}>
-          <h3 style={{ margin: 0 }}>Woche {shortDate(days[0])} – {shortDate(days[6])}</h3>
-          <Button buttonStyle="secondary" size="small" margin={false} onClick={() => setWeek(addDays(week, -7))} aria-label="Vorige Woche">←</Button>
+          <h3 className="mvgl-title" style={{ margin: 0, fontSize: 22 }}>Woche {shortDate(days[0])} – {shortDate(days[6])}</h3>
+          <Button buttonStyle="secondary" size="small" margin={false} onClick={() => setWeek(addDays(week, -7))} aria-label="Vorige Woche"><Chevron back className="" /></Button>
           <Button buttonStyle="secondary" size="small" margin={false} onClick={() => setWeek(mondayOf(berlinDate(new Date())))}>Heute</Button>
-          <Button buttonStyle="secondary" size="small" margin={false} onClick={() => setWeek(addDays(week, 7))} aria-label="Nächste Woche">→</Button>
+          <Button buttonStyle="secondary" size="small" margin={false} onClick={() => setWeek(addDays(week, 7))} aria-label="Nächste Woche"><Chevron className="" /></Button>
           <Link href="/admin/globals/termine" prefetch={false} style={{ marginLeft: "auto" }}>Sprechzeiten & geschlossene Tage bearbeiten</Link>
         </div>
         <div style={{ overflowX: "auto" }}>
@@ -131,7 +135,9 @@ function Calendar() {
                 <th style={{ width: 52 }} />
                 {days.map((d) => (
                   <th key={d} style={{ textAlign: "left", padding: "4px 6px", fontWeight: 600 }}>
-                    {WEEKDAY_SHORT[new Date(`${d}T12:00Z`).getUTCDay()]} {shortDate(d)}
+                    <span style={d === today ? { padding: "2px 8px", borderRadius: 9999, background: "var(--mvgl-primary)", color: "#fff" } : undefined}>
+                      {WEEKDAY_SHORT[new Date(`${d}T12:00Z`).getUTCDay()]} {shortDate(d)}
+                    </span>
                   </th>
                 ))}
               </tr>

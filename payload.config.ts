@@ -40,6 +40,14 @@ export default buildConfig({
   admin: {
     user: Users.slug,
     meta: { titleSuffix: " – Mehr vom guten Leben" },
+    // corporate design (app/(payload)/custom.css) is light only, like the website
+    theme: "light",
+    components: {
+      graphics: { Icon: "/cms/admin/brand#Icon", Logo: "/cms/admin/brand#Logo" },
+      beforeNavLinks: ["/cms/admin/brand#NavBrand"],
+      // open requests and next appointments above the page lists
+      beforeDashboard: ["/cms/admin/start#StartOverview"],
+    },
     importMap: { baseDir: path.resolve(dirname) },
     // one draggable card per page plus headings (cms/admin/dashboard.ts), instead of Payload's fixed card grid
     dashboard,

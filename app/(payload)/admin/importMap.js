@@ -9,6 +9,11 @@ import { CalendarFeed as CalendarFeed_ca47fbb5b54f01ffdbb26590ab101b30 } from '.
 import { PreviewPath as PreviewPath_e9242bc70d483349ab301e7648435113 } from '../../../cms/admin/PreviewPath'
 import { ColorField as ColorField_9ed5a828c1bfaab2790703c2bdb67213 } from '../../../cms/fields/ColorField'
 import { GiroCodePreview as GiroCodePreview_aff3ddb700d805bacad962e06f77fd58 } from '../../../cms/admin/InvoiceTools'
+import { Icon as Icon_d123741fd6da47b78c20b0d1b7ca61a9 } from '../../../cms/admin/brand'
+import { Logo as Logo_d123741fd6da47b78c20b0d1b7ca61a9 } from '../../../cms/admin/brand'
+import { StartOverview as StartOverview_cd29a76340a9718b92b854c0597d863b } from '../../../cms/admin/start'
+import { NavBrand as NavBrand_d123741fd6da47b78c20b0d1b7ca61a9 } from '../../../cms/admin/brand'
+import { Area as Area_47b9a90b1fb1b8e635ffe31895a6a0e1 } from '../../../cms/admin/widgets'
 import { LinkCard as LinkCard_47b9a90b1fb1b8e635ffe31895a6a0e1 } from '../../../cms/admin/widgets'
 import { Heading as Heading_47b9a90b1fb1b8e635ffe31895a6a0e1 } from '../../../cms/admin/widgets'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
@@ -27,6 +32,11 @@ export const importMap = {
   "/cms/admin/PreviewPath#PreviewPath": PreviewPath_e9242bc70d483349ab301e7648435113,
   "/cms/fields/ColorField#ColorField": ColorField_9ed5a828c1bfaab2790703c2bdb67213,
   "/cms/admin/InvoiceTools#GiroCodePreview": GiroCodePreview_aff3ddb700d805bacad962e06f77fd58,
+  "/cms/admin/brand#Icon": Icon_d123741fd6da47b78c20b0d1b7ca61a9,
+  "/cms/admin/brand#Logo": Logo_d123741fd6da47b78c20b0d1b7ca61a9,
+  "/cms/admin/start#StartOverview": StartOverview_cd29a76340a9718b92b854c0597d863b,
+  "/cms/admin/brand#NavBrand": NavBrand_d123741fd6da47b78c20b0d1b7ca61a9,
+  "/cms/admin/widgets#Area": Area_47b9a90b1fb1b8e635ffe31895a6a0e1,
   "/cms/admin/widgets#LinkCard": LinkCard_47b9a90b1fb1b8e635ffe31895a6a0e1,
   "/cms/admin/widgets#Heading": Heading_47b9a90b1fb1b8e635ffe31895a6a0e1,
   "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1,

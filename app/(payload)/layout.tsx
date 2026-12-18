@@ -9,6 +9,7 @@ import { connection } from 'next/server'
 import React from 'react'
 
 import { importMap } from './admin/importMap.js'
+import { adminFontCss } from '../(frontend)/fonts'
 
 // Payload's admin renders per request (it reads the clock and the session); opt it out of
 // Next.js instant-navigation/prerender validation, like the admin page.
@@ -33,6 +34,8 @@ const Layout = async ({ children }: Args) => {
   await connection()
   return (
     <RootLayout config={config} importMap={importMap} serverFunction={serverFunction}>
+      {/* Edited: the website's fonts (Geist, Young Serif) for the admin, see custom.css */}
+      <style dangerouslySetInnerHTML={{ __html: adminFontCss }} />
       {children}
     </RootLayout>
   )

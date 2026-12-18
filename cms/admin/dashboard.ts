@@ -11,8 +11,27 @@ const entries = [
   { value: `collections/${Users.slug}`, label: "Benutzer", group: "Verwaltung" },
 ];
 
+// Menu groups in sidebar order (collections first, then globals); one "Bereich" list each on the start page, with its width.
+const LAYOUT = [
+  ["Termine", "full"],
+  ["Rechnungen", "small"],
+  ["Social Media", "small"],
+  ["Verwaltung", "small"],
+  ["Seiten", "medium"],
+  ["Allgemein", "medium"],
+] as const;
+const GROUPS = LAYOUT.map(([group]) => group);
+
 export const dashboard: DashboardConfig = {
   widgets: [
+    {
+      slug: "area",
+      label: "Bereich (alle Seiten einer Gruppe)",
+      Component: "/cms/admin/widgets#Area",
+      minWidth: "small",
+      maxWidth: "full",
+      fields: [{ name: "group", label: "Bereich", type: "select", options: [...GROUPS] }],
+    },
     {
       slug: "link-card",
       label: "Seiten-Karte",
@@ -33,9 +52,6 @@ export const dashboard: DashboardConfig = {
       fields: [{ name: "title", label: "Text", type: "text" }],
     },
   ],
-  // What a user sees until they rearrange their dashboard (and after "Reset Layout").
-  defaultLayout: ["Termine", "Social Media", "Seiten", "Allgemein", "Verwaltung"].flatMap((group) => [
-    { widgetSlug: "heading", width: "full" as const, data: { title: group } },
-    ...entries.filter((e) => e.group === group).map((e) => ({ widgetSlug: "link-card", width: "x-small" as const, data: { target: e.value } })),
-  ]),
+  // What a user sees until they rearrange their dashboard (and after "Reset Layout"). Above it: cms/admin/start.tsx.
+  defaultLayout: LAYOUT.map(([group, width]) => ({ widgetSlug: "area", width, data: { group } })),
 };

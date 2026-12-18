@@ -11,6 +11,7 @@ import * as migration_20261218_171035_booking_emails from './20261218_171035_boo
 import * as migration_20261218_171530_mail_active from './20261218_171530_mail_active';
 import * as migration_20261218_172558_invoices from './20261218_172558_invoices';
 import * as migration_20261218_173606_absender_ungendered from './20261218_173606_absender_ungendered';
+import * as migration_20261218_190500_reset_dashboard_layout from './20261218_190500_reset_dashboard_layout';
 
 export const migrations = [
   {
@@ -76,6 +77,11 @@ export const migrations = [
   {
     up: migration_20261218_173606_absender_ungendered.up,
     down: migration_20261218_173606_absender_ungendered.down,
-    name: '20261218_173606_absender_ungendered'
+    name: '20261218_173606_absender_ungendered',
+  },
+  {
+    up: migration_20261218_190500_reset_dashboard_layout.up,
+    down: migration_20261218_190500_reset_dashboard_layout.down,
+    name: '20261218_190500_reset_dashboard_layout'
   },
 ];

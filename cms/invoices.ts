@@ -36,8 +36,9 @@ const lines = (s?: string | null) => (s ?? "").split("\n").map((l) => l.trim()).
 /** Bank details, tax data and wording for all invoices (screens like the sy admin's "Rechnung" and "Bankdaten"). */
 export const InvoiceSettings: GlobalConfig = {
   slug: "invoice-settings",
-  label: "Rechnungsdaten",
-  admin: { group: "Rechnungen", description: "Angaben für alle Rechnungen. Leere Felder erscheinen nicht auf der Rechnung." },
+  label: "Rechnungseinstellungen",
+  // in "Termine" right below E-Mail-Einstellungen (menu order = order in payload.config globals)
+  admin: { group: "Termine", description: "Angaben für alle Rechnungen. Leere Felder erscheinen nicht auf der Rechnung." },
   access: { read: admins, update: admins },
   endpoints: [
     {
@@ -295,7 +296,7 @@ export const Invoices: CollectionConfig = {
     useAsTitle: "title",
     defaultColumns: ["number", "recipientName", "betrag", "status", "date"],
     listSearchableFields: ["number", "recipientName", "recipientEmail"],
-    description: "Rechnungen als PDF. Am schnellsten über eine Terminanfrage → „Rechnung erstellen“. Absender, MwSt. und Bankdaten: unter „Rechnungsdaten“.",
+    description: "Rechnungen als PDF. Am schnellsten über eine Terminanfrage → „Rechnung erstellen“. Absender, MwSt. und Bankdaten: Termine → „Rechnungseinstellungen“.",
   },
   access: { read: admins, create: admins, update: admins, delete: admins },
   endpoints,
@@ -346,7 +347,7 @@ export const Invoices: CollectionConfig = {
         },
       ],
     },
-    { name: "mwst", label: "MwSt. in %", type: "number", min: 0, max: 100, admin: { description: "Die Preise sind Endpreise; Netto und MwSt. werden herausgerechnet. 0 = ohne MwSt. (Hinweis unter „Rechnungsdaten“)." } },
+    { name: "mwst", label: "MwSt. in %", type: "number", min: 0, max: 100, admin: { description: "Die Preise sind Endpreise; Netto und MwSt. werden herausgerechnet. 0 = ohne MwSt. (Hinweis unter „Rechnungseinstellungen“)." } },
     // sidebar
     {
       name: "status",

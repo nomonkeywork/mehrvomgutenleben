@@ -1,0 +1,15 @@
+/* Admin tweaks. Payload's own CSS sits in @layer payload-default, so these unlayered rules win. */
+
+/* Long pages (e.g. "Für Unternehmen", 12 tabs) don't fit next to the live preview: the tab bar only scrolls
+   sideways with a hidden scrollbar, so the last tabs disappear behind the preview. Wrap them instead. */
+.tabs-field__tabs {
+  flex-wrap: wrap;
+  padding-inline: var(--gutter-h);
+}
+.tabs-field__tab-button {
+  padding-block: 8px 14px;
+}
+.tabs-field__tabs::before,
+.tabs-field__tabs::after {
+  display: none;
+}

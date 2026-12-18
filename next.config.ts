@@ -1,7 +1,7 @@
+import { withPayload } from "@payloadcms/next/withPayload";
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {
@@ -12,6 +12,10 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  // Payload's own login lives at /admin/login; the site has a branded one at /login.
+  async redirects() {
+    return [{ source: "/admin/login", destination: "/login", permanent: false }];
+  },
 };
 
-export default nextConfig;
+export default withPayload(nextConfig, { devBundleServerPackages: false });

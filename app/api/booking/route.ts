@@ -1,3 +1,4 @@
+import { getSchedule } from "@/cms/content";
 import { formatSlot, isOfferedSlot, serviceById } from "@/lib/schedule";
 
 // Booking requests: validated here, then emailed to Meike via Resend's REST API (no SDK needed).
@@ -31,14 +32,15 @@ export async function POST(request: Request) {
   const name = oneLine(str(body.name, 100));
   const email = str(body.email, 200);
   const phone = str(body.phone, 40);
-  const service = serviceById(str(body.service, 60));
+  const { services, hours } = await getSchedule();
+  const service = serviceById(str(body.service, 60), services);
   const slot = str(body.slot, 20);
 
   if (!name || name.length > 100) return fail(422, "name");
   if (email.length > 200 || !EMAIL_RE.test(email)) return fail(422, "email");
   if (!PHONE_RE.test(phone)) return fail(422, "phone");
   if (!service) return fail(422, "service");
-  if (service.needsSlot && !isOfferedSlot(slot, new Date())) return fail(422, "slot");
+  if (service.needsSlot && !isOfferedSlot(slot, new Date(), hours)) return fail(422, "slot");
   if (body.consent !== true) return fail(422, "consent");
 
   const { RESEND_API_KEY, BOOKING_TO_EMAIL, BOOKING_FROM_EMAIL } = process.env;

@@ -1,7 +1,7 @@
 "use client";
 import { useRef, useSyncExternalStore } from "react";
 import { gsap, useGSAP, reducedMotion } from "@/lib/gsap";
-import { WEEKDAY_LONG, berlinWeekday, hoursList } from "@/lib/schedule";
+import { WEEKDAY_LONG, berlinWeekday, hoursList, type Hours } from "@/lib/schedule";
 
 const AXIS_FROM = 8;
 const AXIS_TO = 20;
@@ -9,7 +9,7 @@ const pct = (t: string) => ((Number(t.slice(0, 2)) + Number(t.slice(3, 5)) / 60 
 const noop = () => () => {};
 
 /** Template "Open late three nights a week": one row per weekday, bar on an 8–20 Uhr scale. For ink sections. */
-export default function HoursChart({ todayLabel }: { todayLabel: string }) {
+export default function HoursChart({ todayLabel, hours }: { todayLabel: string; hours: Hours }) {
   const ref = useRef<HTMLTableElement>(null);
   // -1 on the server; the real Berlin weekday after hydration (no mismatch).
   const today = useSyncExternalStore(noop, () => berlinWeekday(new Date()), () => -1);
@@ -40,7 +40,7 @@ export default function HoursChart({ todayLabel }: { todayLabel: string }) {
         </tr>
       </thead>
       <tbody>
-        {hoursList().map((h) => {
+        {hoursList(hours).map((h) => {
           const isToday = h.weekday === today;
           return (
             <tr key={h.day} className="border-t border-neutral-content/15">

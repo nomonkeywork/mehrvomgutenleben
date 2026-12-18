@@ -2,9 +2,10 @@ import Image from "next/image";
 import { aura } from "@/components/ui/aura";
 import SectionHeading from "@/components/ui/SectionHeading";
 import Reveal from "@/components/ui/Reveal";
-import { approach, images } from "@/lib/content";
+import { getContent } from "@/cms/content";
 
-export default function ApproachGrid() {
+export default async function ApproachGrid() {
+  const [{ approach }, images] = await Promise.all([getContent("startseite"), getContent("bilder")]);
   return (
     <section id="ansatz" className="bg-base-100 py-24 md:py-32" aria-labelledby="approach-title">
       <div className="mx-auto grid max-w-6xl gap-12 px-6 lg:grid-cols-[5fr_7fr] lg:gap-16">

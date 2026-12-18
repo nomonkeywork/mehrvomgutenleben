@@ -1,9 +1,10 @@
 import SectionHeading from "@/components/ui/SectionHeading";
 import { aura } from "@/components/ui/aura";
 import Reveal from "@/components/ui/Reveal";
-import { services } from "@/lib/content";
+import { getContent } from "@/cms/content";
 
-export default function ServicesGrid() {
+export default async function ServicesGrid() {
+  const { services } = await getContent("startseite");
   return (
     <section id="therapie" className="bg-base-200 py-24 md:py-32" aria-labelledby="services-title">
       <div className="mx-auto max-w-6xl px-6">

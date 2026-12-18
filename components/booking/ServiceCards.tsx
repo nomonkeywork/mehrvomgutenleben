@@ -1,7 +1,8 @@
 import NextLink from "next/link";
 import { aura } from "@/components/ui/aura";
 import Reveal from "@/components/ui/Reveal";
-import { services, type Service } from "@/lib/schedule";
+import { getSchedule } from "@/cms/content";
+import type { Service } from "@/lib/schedule";
 import type { Link } from "@/lib/content";
 
 const bookHref = (s: Service) => `/termin-buchen?service=${s.id}#buchen`;
@@ -9,7 +10,8 @@ const bookHref = (s: Service) => `/termin-buchen?service=${s.id}#buchen`;
 const ctaLabel = (s: Service) => (s.price ? "Buchen" : "Buchung anfragen");
 
 /** Booking cards from the Wix booking page: title, short text, duration, price, CTA. */
-export default function ServiceCards({ group, ids, pricesLink }: { group: Service["group"]; ids?: string[]; pricesLink?: Link }) {
+export default async function ServiceCards({ group, ids, pricesLink }: { group: Service["group"]; ids?: string[]; pricesLink?: Link }) {
+  const { services } = await getSchedule();
   const list = services.filter((s) => s.group === group && (!ids || ids.includes(s.id)));
   return (
     <Reveal as="ul" stagger={0.1} className="mt-14 grid gap-6 md:grid-cols-3">

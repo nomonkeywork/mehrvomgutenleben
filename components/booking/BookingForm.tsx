@@ -3,36 +3,38 @@ import { Suspense, use, useState, type FormEvent } from "react";
 import { browser } from "react-dom";
 import { useSearchParams } from "next/navigation";
 import NextLink from "next/link";
-import { email as emailLink, phone as phoneLink } from "@/lib/content";
-import { booking as copy } from "@/lib/content/termin-buchen";
-import { WEEKDAY_LONG, WEEKDAY_SHORT, formatSlot, serviceById, services, shortDate, upcomingDays, type Day } from "@/lib/schedule";
+import type { Link } from "@/lib/content";
+import type { booking } from "@/lib/content/termin-buchen";
+import { WEEKDAY_LONG, WEEKDAY_SHORT, formatSlot, serviceById, shortDate, upcomingDays, type Day, type Hours, type Service } from "@/lib/schedule";
+
+type Props = { copy: typeof booking; emailLink: Link; phoneLink: Link; services: Service[]; hours: Hours };
 
 type Status = { state: "idle" | "sending" | "sent" } | { state: "error"; code: string };
 
 /** Slot grid + request form (template visit#book). Renders in the browser only: slots depend on today's date. */
-export default function BookingForm() {
+export default function BookingForm(props: Props) {
   return (
-    <Suspense fallback={<p className="mt-12 min-h-[28rem] text-base-content/60">{copy.loading}</p>}>
-      <BookingFromUrl />
+    <Suspense fallback={<p className="mt-12 min-h-[28rem] text-base-content/60">{props.copy.loading}</p>}>
+      <BookingFromUrl {...props} />
     </Suspense>
   );
 }
 
-function BookingFromUrl() {
+function BookingFromUrl(props: Props) {
   use(browser("Wunschtermine hängen vom heutigen Datum ab."));
   const params = useSearchParams();
-  const service = serviceById(params.get("service") ?? "")?.id ?? "kennenlernen";
+  const service = serviceById(params.get("service") ?? "", props.services)?.id ?? "kennenlernen";
   // Remount when a service card / the hero picker changes the query, so the form starts from it.
-  return <Form key={params.toString()} initialService={service} initialSlot={params.get("slot") ?? ""} />;
+  return <Form key={params.toString()} {...props} initialService={service} initialSlot={params.get("slot") ?? ""} />;
 }
 
-function Form({ initialService, initialSlot }: { initialService: string; initialSlot: string }) {
-  const [days] = useState<Day[]>(() => upcomingDays(new Date()));
+function Form({ copy, emailLink, phoneLink, services, hours, initialService, initialSlot }: Props & { initialService: string; initialSlot: string }) {
+  const [days] = useState<Day[]>(() => upcomingDays(new Date(), hours));
   const offered = (id: string) => days.some((d) => d.slots.some((s) => s.id === id));
   const [serviceId, setServiceId] = useState(initialService);
   const [slot, setSlot] = useState(offered(initialSlot) ? initialSlot : "");
   const [status, setStatus] = useState<Status>({ state: "idle" });
-  const service = serviceById(serviceId)!;
+  const service = serviceById(serviceId, services)!;
 
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();

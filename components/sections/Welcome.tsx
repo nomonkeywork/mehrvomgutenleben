@@ -1,9 +1,10 @@
 import Image from "next/image";
 import SectionHeading from "@/components/ui/SectionHeading";
 import Reveal from "@/components/ui/Reveal";
-import { welcome, images, site } from "@/lib/content";
+import { getContent } from "@/cms/content";
 
-export default function Welcome() {
+export default async function Welcome() {
+  const [{ welcome }, images, { site }] = await Promise.all([getContent("startseite"), getContent("bilder"), getContent("website")]);
   return (
     <section id="ueber-mich" className="bg-base-100 pb-24 pt-12 md:pb-32" aria-labelledby="welcome-title">
       <div className="mx-auto grid max-w-6xl items-center gap-12 px-6 md:grid-cols-2 md:gap-16">

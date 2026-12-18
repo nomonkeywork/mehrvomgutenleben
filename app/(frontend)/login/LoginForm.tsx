@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useState, type FormEvent } from "react";
 
@@ -50,6 +51,10 @@ export default function LoginForm() {
       <button type="submit" disabled={sending} className="btn btn-accent btn-lg w-full rounded-(--radius-button)">
         {sending ? "Wird angemeldet …" : "Anmelden"}
       </button>
+      {/* Payload's own form; the link in the mail leads to /admin/reset/<token> */}
+      <p className="text-center text-sm">
+        <Link href="/admin/forgot" prefetch={false} className="link link-hover">Passwort vergessen?</Link>
+      </p>
     </form>
   );
 }

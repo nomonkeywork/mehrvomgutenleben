@@ -41,7 +41,7 @@ const fontOptions = Object.entries(FONTS).map(([value, label]) => ({ value, labe
 const radiusOptions = Object.entries(RADII).map(([value, label]) => ({ value, label: `${label} (${value})` }));
 
 const EMAIL_KEYS = Object.keys(EMAIL_INFO) as EmailKey[];
-const BUTTON_TARGET = { manage: "Führt zur Seite, auf der die Person den Termin ändern oder absagen kann (ohne Anmeldung).", rebook: "Führt zur Terminbuchung.", admin: "Führt zur Anfrage im Admin." };
+const BUTTON_TARGET = { manage: "Führt zur Seite, auf der die Person den Termin ändern oder absagen kann (ohne Anmeldung).", rebook: "Führt zur Terminbuchung.", admin: "Führt zur Anfrage im Admin.", none: "Diese E-Mail hat keinen Link, das Feld bleibt ohne Wirkung." };
 
 const COMMON = { "meta.title": { admin: { description: "Titel im Browser-Tab und bei Google" } } };
 

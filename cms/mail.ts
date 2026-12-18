@@ -66,7 +66,7 @@ export const bookingVars = (b: MailBooking, alterTermin = ""): MailVars => ({
 export function buildMail(c: Content, key: EmailKey, vars: MailVars, booking: Pick<MailBooking, "id">) {
   const info = EMAIL_INFO[key];
   const base = siteUrl();
-  const url = { manage: `${base}/termin/${bookingToken(booking.id)}`, rebook: `${base}/termin-buchen`, admin: `${base}/admin/collections/bookings/${booking.id}` }[info.link];
+  const url = { manage: `${base}/termin/${bookingToken(booking.id)}`, rebook: `${base}/termin-buchen`, admin: `${base}/admin/collections/bookings/${booking.id}`, none: undefined }[info.link];
   const defaults = registry.emails.defaults;
   const copy = Object.fromEntries(Object.entries(defaults[key]).map(([f, d]) => [f, (c.emails[key] as Record<string, string | undefined>)[f] ?? d])) as typeof defaults.anfrage;
   const common = { signatur: c.emails.allgemein.signatur ?? defaults.allgemein.signatur, hinweis: c.emails.allgemein.hinweis ?? defaults.allgemein.hinweis };
@@ -81,7 +81,13 @@ export { content as mailContent };
 const stamp = () => new Date().toLocaleString("de-DE", { timeZone: "Europe/Berlin", day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
 
 /** Sends one booking mail via Resend; returns a line for the booking's e-mail log. Never throws: the booking is saved either way. */
-export async function sendBookingMail(payload: Payload, key: EmailKey, booking: MailBooking, alterTermin = ""): Promise<string> {
+export async function sendBookingMail(
+  payload: Payload,
+  key: EmailKey,
+  booking: MailBooking,
+  alterTermin = "",
+  extra: { vars?: MailVars; attachments?: { filename: string; content: string; content_type?: string }[] } = {},
+): Promise<string> {
   const info = EMAIL_INFO[key];
   const label = `${stamp()} · ${info.tab}`;
   try {
@@ -92,7 +98,7 @@ export async function sendBookingMail(payload: Payload, key: EmailKey, booking: 
     if (!to) return `${label}: nicht gesendet (keine E-Mail-Adresse)`;
     const { RESEND_API_KEY, BOOKING_FROM_EMAIL } = process.env;
     if (!RESEND_API_KEY || !BOOKING_FROM_EMAIL) return `${label}: nicht gesendet (Versand nicht eingerichtet)`;
-    const mail = buildMail(c, key, bookingVars(booking, alterTermin), booking);
+    const mail = buildMail(c, key, { ...bookingVars(booking, alterTermin), ...extra.vars }, booking);
     const test = settings.testTo;
     const bcc = !test && info.to === "kunde" && settings.bcc && settings.bcc !== to ? [settings.bcc] : undefined;
     const res = await fetch("https://api.resend.com/emails", {
@@ -106,6 +112,7 @@ export async function sendBookingMail(payload: Payload, key: EmailKey, booking: 
         subject: test ? `[Test → ${to}] ${mail.subject}` : mail.subject,
         html: mail.html,
         text: mail.text,
+        attachments: extra.attachments,
       }),
       signal: AbortSignal.timeout(15_000),
     });

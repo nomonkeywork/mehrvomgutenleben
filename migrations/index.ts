@@ -9,6 +9,7 @@ import * as migration_20261218_153801_social_posts from './20261218_153801_socia
 import * as migration_20261218_164946_instagram from './20261218_164946_instagram';
 import * as migration_20261218_171035_booking_emails from './20261218_171035_booking_emails';
 import * as migration_20261218_171530_mail_active from './20261218_171530_mail_active';
+import * as migration_20261218_172558_invoices from './20261218_172558_invoices';
 
 export const migrations = [
   {
@@ -64,6 +65,11 @@ export const migrations = [
   {
     up: migration_20261218_171530_mail_active.up,
     down: migration_20261218_171530_mail_active.down,
-    name: '20261218_171530_mail_active'
+    name: '20261218_171530_mail_active',
+  },
+  {
+    up: migration_20261218_172558_invoices.up,
+    down: migration_20261218_172558_invoices.down,
+    name: '20261218_172558_invoices'
   },
 ];

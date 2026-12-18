@@ -16,6 +16,7 @@ import { VoiceNotes } from "./cms/collections/VoiceNotes";
 import { globals } from "./cms/globals";
 import { Instagram } from "./cms/instagram";
 import { MailSettings } from "./cms/mail";
+import { InvoiceSettings, Invoices } from "./cms/invoices";
 import { dashboard } from "./cms/admin/dashboard";
 import { seedAdmin } from "./cms/seedAdmin";
 
@@ -51,8 +52,8 @@ export default buildConfig({
     },
   },
   i18n: { supportedLanguages: { de }, fallbackLanguage: "de" },
-  collections: [Bookings, SocialPosts, VoiceNotes, Media, Users],
-  globals: [...globals, MailSettings, Instagram],
+  collections: [Bookings, Invoices, SocialPosts, VoiceNotes, Media, Users],
+  globals: [...globals, MailSettings, InvoiceSettings, Instagram],
   secret: process.env.PAYLOAD_SECRET || "",
   typescript: { autoGenerate: false },
   db: postgresAdapter({

@@ -102,6 +102,7 @@ export const SocialPosts: CollectionConfig = {
   defaultSort: "-updatedAt",
   admin: {
     group: "Social Media",
+    components: { beforeListTable: ["/cms/admin/SocialHelp#SocialHelp"] },
     useAsTitle: "title",
     defaultColumns: ["title", "status", "plannedAt", "pillar", "format"],
     listSearchableFields: ["title", "caption", "notes"],

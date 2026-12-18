@@ -2,6 +2,7 @@
 
 import { Button, useDocumentInfo, useFormFields, useFormModified, useRowLabel } from "@payloadcms/ui";
 import { useState } from "react";
+import { SocialHelp } from "./SocialHelp";
 
 const TEMPLATE_LABELS: Record<string, string> = { hook: "Titelbild", mythos: "Mythos & Fakt", inhalt: "Inhalt", tool: "Alltagstool", zitat: "Zitat", cta: "Aufruf" };
 
@@ -29,7 +30,13 @@ export function SocialTools({ ai = false }: { ai?: boolean }) {
   // new image URLs after every save, so the previews never show a cached older version
   const version = encodeURIComponent(String(savedDocumentData?.updatedAt ?? ""));
 
-  if (!id) return <p style={{ fontSize: 13, opacity: 0.7 }}>Nach dem ersten Speichern erscheinen hier Entwurf, Vorschau und Download.</p>;
+  if (!id)
+    return (
+      <div style={{ display: "flex", flexDirection: "column", gap: 12, marginBottom: 24 }}>
+        <SocialHelp full />
+        <p style={{ fontSize: 13, opacity: 0.7, margin: 0 }}>Nach dem ersten Speichern erscheinen hier Entwurf, Vorschau und Download.</p>
+      </div>
+    );
   const api = `/api/social-posts/${id}`;
 
   async function draft() {
@@ -55,6 +62,7 @@ export function SocialTools({ ai = false }: { ai?: boolean }) {
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 12, marginBottom: 24 }}>
+      <SocialHelp full />
       {ai ? (
         <Button buttonStyle="primary" size="medium" margin={false} disabled={busy} onClick={draft}>
           {busy ? "Bitte warten …" : rows ? "Neuen KI-Entwurf erstellen" : "Entwurf mit KI erstellen"}

@@ -1,6 +1,8 @@
 import path from "path";
 import { fileURLToPath } from "url";
 import { postgresAdapter } from "@payloadcms/db-postgres";
+import { attachDatabasePool } from "@vercel/functions";
+import type { Pool } from "pg";
 import { resendAdapter } from "@payloadcms/email-resend";
 import { vercelBlobStorage } from "@payloadcms/storage-vercel-blob";
 import { buildConfig } from "payload";
@@ -52,14 +54,24 @@ export default buildConfig({
   db: postgresAdapter({
     // pg treats sslmode=require (set by the Prisma Postgres integration) as verify-full and warns that this changes
     // in pg 9; stating verify-full keeps today's behaviour (certificate checked) and silences the warning
-    pool: { connectionString: (process.env.DATABASE_URL || "").replace(/([?&]sslmode=)(prefer|require|verify-ca)\b/, "$1verify-full") },
+    // Runtime goes through Prisma's pooler (DATABASE_URL_POOLED): the role allows only 45 connections and every
+    // function instance has its own pool. Migrations (vercel-build) clear it and use the direct DATABASE_URL.
+    pool: {
+      connectionString: (process.env.DATABASE_URL_POOLED || process.env.DATABASE_URL || "").replace(/([?&]sslmode=)(prefer|require|verify-ca)\b/, "$1verify-full"),
+      max: 5,
+      idleTimeoutMillis: 5000,
+    },
     // dev pushes schema changes directly; production applies migrations (npm run vercel-build)
     push: process.env.PAYLOAD_DB_PUSH !== "false",
   }),
   sharp,
   cors: origins,
   csrf: origins,
-  onInit: seedAdmin,
+  onInit: async (payload) => {
+    // closes idle connections before Vercel suspends the instance; otherwise sleeping instances keep holding them
+    attachDatabasePool((payload.db as unknown as { pool: Pool }).pool);
+    await seedAdmin(payload);
+  },
   // without a key (local dev) Payload writes mails to the console
   email: process.env.RESEND_API_KEY && fromAddress
     ? resendAdapter({ apiKey: process.env.RESEND_API_KEY, defaultFromAddress: fromAddress, defaultFromName: "Mehr vom guten Leben" })

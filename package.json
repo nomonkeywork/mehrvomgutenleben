@@ -12,7 +12,7 @@
     "payload": "NODE_OPTIONS='--no-deprecation --import ./scripts/cli-assets.mjs' payload",
     "generate:importmap": "npm run payload -- generate:importmap",
     "seed": "npm run payload -- run scripts/seed.ts",
-    "vercel-build": "if [ -n \"$DATABASE_URL\" ]; then npm run payload -- migrate; fi && npm run build"
+    "vercel-build": "if [ -n \"$DATABASE_URL\" ]; then DATABASE_URL_POOLED= npm run payload -- migrate; fi && npm run build"
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",
@@ -22,6 +22,7 @@
     "@payloadcms/next": "^3.97.0",
     "@payloadcms/storage-vercel-blob": "^3.97.0",
     "@payloadcms/ui": "^3.97.0",
+    "@vercel/functions": "^4.0.4",
     "daisyui": "^5.8.3",
     "graphql": "^16.15.0",
     "gsap": "^3.15.1",

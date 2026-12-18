@@ -30,3 +30,6 @@ const fonts: Record<FontKey, { variable: string }> = {
 };
 
 export const fontVariables = [...Object.values(fonts), geistMono].map((f) => f.variable).join(" ");
+
+/** The admin (app/(payload)/layout.tsx) can't put classes on <html>, so it gets the default faces as plain CSS. */
+export const adminFontCss = `:root{--font-body:${geist.style.fontFamily},system-ui,sans-serif;--font-serif:${youngSerif.style.fontFamily},Georgia,serif}`;

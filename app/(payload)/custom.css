@@ -1,4 +1,213 @@
-/* Admin tweaks. Payload's own CSS sits in @layer payload-default, so these unlayered rules win. */
+/* Admin look in the website's corporate design. Two parts:
+   1. Tailwind + DaisyUI for our own admin components (start page, sidebar brand). Everything is prefixed `tw:`
+      (tw:card, tw:btn, tw:flex …) and the colours only exist inside [data-theme="therapy"], so nothing touches
+      Payload's own .card/.btn/.table classes. No Tailwind preflight: Payload keeps its reset.
+   2. Payload's chrome themed through its CSS variables. Payload's CSS sits in @layer payload-default, so these
+      unlayered rules win. Fonts come from app/(payload)/layout.tsx. */
+
+@import "tailwindcss/theme.css" layer(theme) prefix(tw);
+@import "tailwindcss/utilities.css" layer(utilities);
+
+/* Payload sets html { font-size: 13px }, so rem-based sizes would come out a fifth too small: px scale instead */
+@theme {
+  --spacing: 4px;
+  --text-xs: 12px;
+  --text-xs--line-height: 16px;
+  --text-sm: 14px;
+  --text-sm--line-height: 20px;
+  --text-base: 16px;
+  --text-base--line-height: 24px;
+  --text-lg: 18px;
+  --text-lg--line-height: 26px;
+  --text-xl: 21px;
+  --text-xl--line-height: 28px;
+  --text-2xl: 26px;
+  --text-2xl--line-height: 32px;
+  --text-3xl: 32px;
+  --text-3xl--line-height: 38px;
+  --font-display: var(--font-serif);
+  --font-sans: var(--font-body);
+}
+
+@plugin "daisyui" {
+  themes: false;
+  exclude: rootcolor, rootscrollgutter, rootscrolllock, scrollbar, svg;
+}
+
+/* Same values as app/(frontend)/globals.css. shortcut: fixed copy, colour changes on the CMS page "Design" don't reach
+   the admin; read the design global in the admin layout if Meike starts changing colours. */
+@plugin "daisyui/theme" {
+  name: "therapy";
+  default: false;
+  color-scheme: light;
+  --color-primary: oklch(50% 0.08 180);
+  --color-primary-content: #f4f8f6;
+  --color-secondary: oklch(89.6% 0.0631 170.97);
+  --color-secondary-content: #133b38;
+  --color-accent: oklch(64.6% 0.2588 2.9);
+  --color-accent-content: #ffffff;
+  --color-base-100: #ffffff;
+  --color-base-200: #f4f8f6;
+  --color-base-300: #dfeae5;
+  --color-base-content: #133b38;
+  --color-neutral: #133b38;
+  --color-neutral-content: #f4f8f6;
+  --color-warning: #a45e00; /* = --mvgl-pending */
+  --color-warning-content: #ffffff;
+  --radius-box: 0.75rem;
+  --radius-field: 0.5rem;
+  --radius-selector: 9999px;
+  --size-field: 4px;
+  --size-selector: 4px;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
+}
+
+/* ---------- Payload chrome ---------- */
+
+:root {
+  /* teal-tinted greys from the site's paper to its ink (Payload's elevation scale: 0 = lightest, 800 = text) */
+  --theme-elevation-0: #ffffff;
+  --theme-elevation-50: #f3f9f8;
+  --theme-elevation-100: #e9f1ef;
+  --theme-elevation-150: #dfe9e7;
+  --theme-elevation-200: #d3dfdc;
+  --theme-elevation-250: #c7d4d2;
+  --theme-elevation-300: #bac9c6;
+  --theme-elevation-350: #aabcb8;
+  --theme-elevation-400: #95aaa6;
+  --theme-elevation-450: #7a928d;
+  --theme-elevation-500: #5d7a74;
+  --theme-elevation-550: #4c6c66;
+  --theme-elevation-600: #3e605a;
+  --theme-elevation-650: #30554f;
+  --theme-elevation-700: #254c45;
+  --theme-elevation-750: #1a443e;
+  --theme-elevation-800: #133b38;
+  --theme-elevation-850: #03332d;
+  --theme-elevation-900: #002923;
+  --theme-elevation-950: #001f1a;
+  --theme-elevation-1000: #001611;
+
+  /* Payload's "success" (published, saved, toggles) in the corporate teal instead of blue */
+  --theme-success-50: #eafcf6;
+  --theme-success-100: #d9f8ef;
+  --theme-success-150: #c6f3e6;
+  --theme-success-200: #b1ebda;
+  --theme-success-250: #9dddcb;
+  --theme-success-300: #89cebb;
+  --theme-success-350: #77beab;
+  --theme-success-400: #65af9c;
+  --theme-success-450: #559f8c;
+  --theme-success-500: #247261;
+  --theme-success-550: #1d6656;
+  --theme-success-600: #16594b;
+  --theme-success-650: #135043;
+  --theme-success-700: #10473b;
+  --theme-success-750: #0d3e34;
+  --theme-success-800: #0a362c;
+  --theme-success-850: #072d25;
+  --theme-success-900: #05251e;
+  --theme-success-950: #021b15;
+
+  --theme-bg: #f4f8f6;
+  --theme-input-bg: #ffffff;
+  --style-radius-s: 6px;
+  --style-radius-m: 8px;
+  --style-radius-l: 12px;
+  --accessibility-outline: 2px solid #1f7265;
+
+  --mvgl-ink: #133b38;
+  --mvgl-primary: #1f7265;
+  --mvgl-teal: #b3ebd7;
+  --mvgl-nav: #e9f1ee;
+  --mvgl-accent: #ff067f;
+  --mvgl-accent-hover: #dc006a;
+  /* "angefragt" everywhere (badges, calendar): white text on it 5:1 */
+  --mvgl-pending: #a45e00;
+}
+
+html {
+  scrollbar-color: var(--theme-elevation-300) transparent;
+}
+
+/* Payload's light grey (elevation-400) for hints and placeholders is ~2.4:1; this one passes AA */
+.field-description,
+input::placeholder,
+textarea::placeholder {
+  color: var(--theme-elevation-550);
+}
+
+::selection {
+  background: var(--mvgl-teal);
+  color: var(--mvgl-ink);
+}
+
+/* Page titles in the site's display face (one weight only: never bold it) */
+.doc-header__title,
+.list-header__title,
+.mvgl-title {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-synthesis-weight: none;
+  letter-spacing: -0.01em;
+}
+
+/* Pink is for the one main action of a screen (save, publish, create) */
+.btn--style-primary {
+  --bg-color: var(--mvgl-accent);
+  --hover-bg: var(--mvgl-accent-hover);
+  --color: #ffffff;
+  --hover-color: #ffffff;
+  --btn-font-weight: 600;
+}
+.btn--style-primary:not(.btn--withPopup),
+.btn--style-secondary:not(.btn--withPopup),
+.btn--style-pill {
+  border-radius: 9999px;
+}
+
+/* Several equal actions in a row (e.g. "Annehmen" per request): filled teal, so pink stays the one main action */
+.btn--style-primary.mvgl-btn-teal {
+  --bg-color: var(--mvgl-primary);
+  --hover-bg: #185b51;
+}
+
+/* Sidebar: a second, slightly deeper paper; current page as a teal pill like the site's active states */
+.nav {
+  background: var(--mvgl-nav);
+  border-color: var(--theme-elevation-150);
+}
+.nav-group__toggle {
+  color: var(--mvgl-primary);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.nav-group__toggle .stroke {
+  stroke: var(--mvgl-primary);
+}
+.nav__link {
+  border-radius: 9999px;
+  margin-inline-start: -12px;
+  padding-inline: 12px 30px;
+  transition: background-color 0.15s ease-out;
+}
+.nav__link:hover,
+.nav a.nav__link:focus-visible {
+  background: rgb(255 255 255 / 0.65);
+  text-decoration: none;
+}
+.nav__link.active,
+.nav__link:has(.nav__link-indicator) {
+  background: var(--mvgl-teal);
+  padding-inline-start: 12px;
+}
+.nav__link-indicator {
+  display: none;
+}
 
 /* Long pages (e.g. "Für Unternehmen", 12 tabs) don't fit next to the live preview: the tab bar only scrolls
    sideways with a hidden scrollbar, so the last tabs disappear behind the preview. Wrap them instead. */

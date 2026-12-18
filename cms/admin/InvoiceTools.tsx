@@ -48,7 +48,7 @@ export function InvoiceTools() {
   );
 }
 
-/** Rechnungsdaten → Bankdaten: GiroCode with recipient, IBAN and BIC (no amount), as PNG to download. */
+/** Rechnungseinstellungen → Bankdaten: GiroCode with recipient, IBAN and BIC (no amount), as PNG to download. */
 export function GiroCodePreview() {
   const { savedDocumentData } = useDocumentInfo();
   const iban = savedDocumentData?.iban;

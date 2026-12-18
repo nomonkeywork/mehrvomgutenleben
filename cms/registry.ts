@@ -155,7 +155,13 @@ export const registry = {
     defaults: { impressum, datenschutz },
     tabs: { impressum: "Impressum", datenschutz: "Datenschutz" },
     tabPaths: { datenschutz: "/datenschutz" },
-    overrides: { "impressum.value": { label: "Absatz" }, "datenschutz.value": { label: "Absatz" } },
+    overrides: {
+      impressum: { labels: { singular: "Abschnitt", plural: "Abschnitte" }, admin: { description: "Jeder Abschnitt erscheint mit seiner Überschrift, auf großen Bildschirmen in zwei Spalten. Zeilen mit „:“ am Ende erscheinen als kleine Beschriftung; Links, E-Mail und Telefon werden anklickbar." } },
+      "impressum.title": { label: "Überschrift" },
+      "impressum.lines": { label: "Zeilen", labels: { singular: "Zeile", plural: "Zeilen" } },
+      "impressum.lines.value": { label: "Zeile" },
+      "datenschutz.value": { label: "Absatz" },
+    },
   },
   design: {
     label: "Design (Farben & Schriften)",

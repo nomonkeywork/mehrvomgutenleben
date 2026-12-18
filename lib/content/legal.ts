@@ -2,39 +2,20 @@
 // shortcut: copied as-is; the Datenschutzerklärung still describes the old Wix site (Google Maps/Analytics,
 // newsletter) and does not yet cover Vercel hosting or the booking form (Resend). Have it reviewed before launch.
 
-export const impressum: string[] = [
-  "mehr vom guten leben",
-  "Praxis für Psychotherapie",
-  "Angaben gemäß § 5 TMG",
-  "Meike Schumann",
-  "Heilpraktiker*in für Psychotherapie",
-  "Knibbeshof 7",
-  "30900 Wedemark",
-  "Kontakt",
-  "Telefon: 015128779801",
-  "E-Mail: meike.schumann@mehrvomgutenleben.de",
-  "Umsatzsteuer-ID:",
-  "Umsatzsteuer-Identifikationsnummer gemäß § 27 a Umsatzsteuergesetz: 16/142/22085",
-  "Aufsichtsbehörde",
-  "Gesundheitsamt Region Hannover",
-  "Weinstr. 2/3",
-  "30171 Hannover",
-  "https://www.hannover.de/Leben-in-der-Region-Hannover/Gesundheit/Gesundheitsschutz/",
-  "Angaben zur Berufshaftpflichtversicherung Name und Sitz des Versicherers:",
-  "VGH Versicherungen",
-  "John-F.-Kennedy-Straße 2",
-  "31275 Lehrte",
-  "Geltungsraum der Versicherung:",
-  "Deutschland",
-  "Gerichtsstand",
-  "ist das Amtsgericht Burgwedel",
-  "Verbraucherstreitbeilegung/Universalschlichtungsstelle",
-  "Wir sind nicht bereit oder verpflichtet, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen.",
-  "Gestaltung:",
-  "Corporate Design & Illustrationen",
-  "Stefanie Sandkötter",
-  "Website",
-  "Capricorn Conversion OÜ"
+// Impressum in titled sections (shown as two columns). Same wording as the old site, grouped under its own headings.
+export type LegalSection = { title: string; lines: string[] };
+export const impressum: LegalSection[] = [
+  { title: "Angaben gemäß § 5 TMG", lines: ["mehr vom guten leben", "Praxis für Psychotherapie", "Meike Schumann", "Heilpraktiker*in für Psychotherapie", "Knibbeshof 7", "30900 Wedemark"] },
+  { title: "Kontakt", lines: ["Telefon: 015128779801", "E-Mail: meike.schumann@mehrvomgutenleben.de"] },
+  { title: "Umsatzsteuer-ID", lines: ["Umsatzsteuer-Identifikationsnummer gemäß § 27 a Umsatzsteuergesetz: 16/142/22085"] },
+  { title: "Aufsichtsbehörde", lines: ["Gesundheitsamt Region Hannover", "Weinstr. 2/3", "30171 Hannover", "https://www.hannover.de/Leben-in-der-Region-Hannover/Gesundheit/Gesundheitsschutz/"] },
+  {
+    title: "Angaben zur Berufshaftpflichtversicherung",
+    lines: ["Name und Sitz des Versicherers:", "VGH Versicherungen", "John-F.-Kennedy-Straße 2", "31275 Lehrte", "Geltungsraum der Versicherung:", "Deutschland"],
+  },
+  { title: "Gerichtsstand", lines: ["ist das Amtsgericht Burgwedel"] },
+  { title: "Verbraucherstreitbeilegung/Universalschlichtungsstelle", lines: ["Wir sind nicht bereit oder verpflichtet, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen."] },
+  { title: "Gestaltung", lines: ["Corporate Design & Illustrationen:", "Stefanie Sandkötter", "Website:", "Capricorn Conversion OÜ"] },
 ];
 
 export const datenschutz: string[] = [

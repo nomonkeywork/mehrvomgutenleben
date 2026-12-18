@@ -82,7 +82,7 @@ export default async function Unternehmen() {
           <div>
             <SectionHeading id="mhfa-title" eyebrow={mhfa.eyebrow} title={mhfa.title} intro={mhfa.intro} />
             <CheckList items={mhfa.bullets} className="mt-8 space-y-3" />
-            <NextLink href={mhfa.link.href} className="btn btn-accent mt-10 rounded-full px-8">{mhfa.link.label}</NextLink>
+            <NextLink href={mhfa.link.href} className="btn btn-accent mt-10 rounded-(--radius-button) px-8">{mhfa.link.label}</NextLink>
           </div>
         </div>
       </Section>
@@ -103,7 +103,7 @@ export default async function Unternehmen() {
             <SectionHeading id="course-title" title={course.title} intro={course.intro} />
             <Reveal className="mt-10 flex flex-wrap items-center gap-3">
               {course.actions.map((a, i) => (
-                <NextLink key={a.href} href={a.href} className={`btn rounded-full px-7 ${i === 0 ? "btn-accent" : "btn-ghost border-base-content/20 hover:border-secondary hover:bg-secondary"}`}>
+                <NextLink key={a.href} href={a.href} className={`btn rounded-(--radius-button) px-7 ${i === 0 ? "btn-accent" : "btn-ghost border-base-content/20 hover:border-secondary hover:bg-secondary"}`}>
                   {a.label}
                 </NextLink>
               ))}

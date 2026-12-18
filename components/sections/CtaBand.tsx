@@ -19,7 +19,7 @@ export default function CtaBand({ ctaBand, image }: { ctaBand: typeof CtaBandCon
       <div ref={ref} data-anim className="relative isolate mx-auto max-w-6xl overflow-hidden rounded-box bg-primary px-6 py-16 text-center text-primary-content md:py-24">
         <Image src={image.src} alt={image.alt} fill placeholder="blur" sizes="(min-width: 1152px) 1152px, 100vw" className="-z-20 object-cover" />
         {/* Strong overlay keeps white text readable on the bright sky. */}
-        <div aria-hidden className="absolute inset-0 -z-10 bg-[oklch(40%_0.07_180/0.85)]" />
+        <div aria-hidden className="absolute inset-0 -z-10 bg-(--color-cta-overlay)" />
         <p className="text-xs font-semibold uppercase tracking-[0.2em] opacity-80">{ctaBand.eyebrow}</p>
         <h2 id="cta-title" className="mt-3 text-3xl tracking-tight text-balance md:text-5xl">{ctaBand.title}</h2>
         <p className="mx-auto mt-5 max-w-xl text-lg opacity-90">{ctaBand.intro}</p>
@@ -31,7 +31,7 @@ export default function CtaBand({ ctaBand, image }: { ctaBand: typeof CtaBandCon
             </li>
           ))}
         </ul>
-        <a href={ctaBand.cta.href} className="btn btn-accent btn-lg mt-10 rounded-full px-8">
+        <a href={ctaBand.cta.href} className="btn btn-accent btn-lg mt-10 rounded-(--radius-button) px-8">
           {ctaBand.cta.label}
         </a>
         <p className="mt-4 text-sm opacity-80">{ctaBand.note}</p>

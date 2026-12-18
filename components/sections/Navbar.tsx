@@ -51,7 +51,7 @@ export default function Navbar({ nav, navCta, phone, brand }: { nav: Link[]; nav
         </ul>
 
         <div className="flex items-center gap-3">
-          <NextLink href={navCta.href} className="btn btn-accent btn-sm hidden rounded-full px-5 sm:inline-flex">{navCta.label}</NextLink>
+          <NextLink href={navCta.href} className="btn btn-accent btn-sm hidden rounded-(--radius-button) px-5 sm:inline-flex">{navCta.label}</NextLink>
           <button
             type="button"
             className="btn btn-ghost btn-sm btn-square xl:hidden"
@@ -80,7 +80,7 @@ export default function Navbar({ nav, navCta, phone, brand }: { nav: Link[]; nav
           </ul>
           <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-3">
             <a href={phone.href} className="tabular-nums">{phone.label}</a>
-            <NextLink href={navCta.href} onClick={close} className="btn btn-accent rounded-full sm:hidden">{navCta.label}</NextLink>
+            <NextLink href={navCta.href} onClick={close} className="btn btn-accent rounded-(--radius-button) sm:hidden">{navCta.label}</NextLink>
           </div>
         </div>
       )}

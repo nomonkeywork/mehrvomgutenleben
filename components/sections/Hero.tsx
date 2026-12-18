@@ -51,8 +51,8 @@ export default function Hero({ hero, site, image, picker, hours }: { hero: typeo
           </h1>
           <p data-hero="sub" data-anim className="mt-5 text-2xl text-base-content/80 md:text-3xl">{hero.sub}</p>
           <div data-hero="cta" data-anim className="mt-10 flex flex-wrap items-center gap-4">
-            <a href={hero.cta.href} className="btn btn-accent w-full rounded-full px-8 sm:btn-lg sm:w-auto">{hero.cta.label}</a>
-            <a href={hero.secondary.href} className="btn btn-ghost w-full rounded-full border-base-content/20 hover:border-secondary hover:bg-secondary sm:btn-lg sm:w-auto">{hero.secondary.label}</a>
+            <a href={hero.cta.href} className="btn btn-accent w-full rounded-(--radius-button) px-8 sm:btn-lg sm:w-auto">{hero.cta.label}</a>
+            <a href={hero.secondary.href} className="btn btn-ghost w-full rounded-(--radius-button) border-base-content/20 hover:border-secondary hover:bg-secondary sm:btn-lg sm:w-auto">{hero.secondary.label}</a>
           </div>
           <p className="mt-4 text-sm text-base-content/70">{site.ctaNote.replace("*", "")}</p>
         </div>

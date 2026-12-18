@@ -74,7 +74,7 @@ export default async function AdhsTherapiePage() {
             <Reveal className="mt-6 space-y-5 text-lg leading-relaxed text-neutral-content/75">
               {geschichte.paragraphs.map((p) => <p key={p}>{p}</p>)}
               <p className="pt-3">
-                <NextLink href={hero.secondary.href} className="btn rounded-full border-0 bg-base-100 px-7 text-base-content hover:bg-base-200">
+                <NextLink href={hero.secondary.href} className="btn rounded-(--radius-button) border-0 bg-base-100 px-7 text-base-content hover:bg-base-200">
                   {hero.secondary.label}
                 </NextLink>
               </p>

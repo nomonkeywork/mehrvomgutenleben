@@ -65,7 +65,7 @@ export default async function OnlineTherapiePage() {
               />
               <h3 className="mt-8 text-3xl leading-snug">{a.title}</h3>
               <p className="mt-4 flex-1 leading-relaxed text-base-content/70">{a.text}</p>
-              <NextLink href={a.link.href} className="btn btn-accent mt-6 self-start rounded-full px-7">
+              <NextLink href={a.link.href} className="btn btn-accent mt-6 self-start rounded-(--radius-button) px-7">
                 {a.link.label}
               </NextLink>
             </li>

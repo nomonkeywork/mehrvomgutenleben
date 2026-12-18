@@ -10,7 +10,9 @@ import { de } from "payload/i18n/de";
 import sharp from "sharp";
 import { Bookings } from "./cms/collections/Bookings";
 import { Media } from "./cms/collections/Media";
+import { SocialPosts } from "./cms/collections/SocialPosts";
 import { Users } from "./cms/collections/Users";
+import { VoiceNotes } from "./cms/collections/VoiceNotes";
 import { globals } from "./cms/globals";
 import { dashboard } from "./cms/admin/dashboard";
 import { seedAdmin } from "./cms/seedAdmin";
@@ -47,7 +49,7 @@ export default buildConfig({
     },
   },
   i18n: { supportedLanguages: { de }, fallbackLanguage: "de" },
-  collections: [Bookings, Media, Users],
+  collections: [Bookings, SocialPosts, VoiceNotes, Media, Users],
   globals,
   secret: process.env.PAYLOAD_SECRET || "",
   typescript: { autoGenerate: false },
@@ -81,7 +83,9 @@ export default buildConfig({
       // without a token (local dev) uploads go to ./media
       enabled: Boolean(process.env.BLOB_READ_WRITE_TOKEN),
       alwaysInsertFields: true,
-      collections: { media: true },
+      collections: { media: true, "voice-notes": true },
+      // browser uploads straight to Blob: voice memos can exceed Vercel's 4.5 MB request limit
+      clientUploads: true,
       token: process.env.BLOB_READ_WRITE_TOKEN,
     }),
   ],

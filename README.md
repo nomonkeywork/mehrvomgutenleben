@@ -30,6 +30,12 @@ npm run lint && npm test && npm run build
 - Password reset: "Passwort vergessen?" on `/login` → Payload's `/admin/forgot` → mail with a link to `/admin/reset/<token>` (valid 1 h). Mails go out via Resend (`RESEND_API_KEY`, sender address from `BOOKING_FROM_EMAIL`); without them Payload only logs that a mail was attempted. The user needs an e-mail address in their account (Benutzer → account).
 - Payload CLI: `npm run payload -- <cmd>` (preloads `scripts/cli-assets.mjs` so image imports work outside Next.js).
 
+## Social Posts (Instagram)
+- Admin → Social Media → **Social Posts**: topic, Content-Säule, format, slides, caption, hashtags, status/plan date. The sidebar shows slide previews (1080×1350 PNGs rendered with `next/og` in the site's current colours and fonts, `lib/social/render.tsx`), *Alle Slides herunterladen (ZIP)* and *Caption + Hashtags kopieren*. Admin-only endpoints under `/api/social-posts/:id/…`.
+- **From the Claude skill** `meike-social-posts` (kept outside the repo, in `skill/`): paste its whole answer into *Ausgabe aus Claude einfügen* (tab *Idee*) and save. `lib/social/parseSkill.ts` fills pillar, format, slides (hook first, CTA last, the post's *Vorlage* in between), caption, hashtags, alt texts and the review note.
+- **AI draft in the admin** (optional): needs `ANTHROPIC_API_KEY` (optional `ANTHROPIC_MODEL`); voice memos additionally `OPENAI_API_KEY` for transcription. Without the key, the sidebar explains the paste route instead. The prompt in `lib/social/prompt.ts` mirrors the skill; keep both in sync.
+- Voice memos are a hidden upload collection (`voice-notes`); uploads go from the browser straight to Vercel Blob (`clientUploads`), for files over 4.5 MB.
+
 ## Booking (Terminanfrage)
 - `/termin-buchen#buchen`: service + time slot + contact form. `POST /api/booking` validates, saves the request in the CMS ("Terminanfragen", status *Angefragt*) and emails Meike via [Resend](https://resend.com) with a link to it. Busy times can come from a public iCloud calendar (below); no other calendar sync (Doctolib etc.).
 - Admin → Termine → **Terminanfragen**: open requests with *Annehmen* / *Ablehnen*, and a week calendar (grey = outside Sprechzeiten, green/blue = confirmed, amber = requested). Only *Bestätigt* blocks time: the site then shows the slot as *belegt* (for the service length, e.g. 90 min = two hours) and the API refuses it. Two confirmed appointments can't overlap. Max. 3 open requests per e-mail address.

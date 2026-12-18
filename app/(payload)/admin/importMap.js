@@ -1,4 +1,6 @@
 import { BookingCalendar as BookingCalendar_c5c79866f032543eb82dc45da97a62f2 } from '../../../cms/admin/BookingCalendar'
+import { SlideRowLabel as SlideRowLabel_c4f8963d1898d8ce554e9bd77af305a1 } from '../../../cms/admin/SocialTools'
+import { SocialTools as SocialTools_c4f8963d1898d8ce554e9bd77af305a1 } from '../../../cms/admin/SocialTools'
 import { CalendarFeed as CalendarFeed_ca47fbb5b54f01ffdbb26590ab101b30 } from '../../../cms/admin/CalendarFeed'
 import { PreviewPath as PreviewPath_e9242bc70d483349ab301e7648435113 } from '../../../cms/admin/PreviewPath'
 import { ColorField as ColorField_9ed5a828c1bfaab2790703c2bdb67213 } from '../../../cms/fields/ColorField'
@@ -10,6 +12,8 @@ import { VercelBlobClientUploadHandler as VercelBlobClientUploadHandler_16c82c5e
 /** @type import('payload').ImportMap */
 export const importMap = {
   "/cms/admin/BookingCalendar#BookingCalendar": BookingCalendar_c5c79866f032543eb82dc45da97a62f2,
+  "/cms/admin/SocialTools#SlideRowLabel": SlideRowLabel_c4f8963d1898d8ce554e9bd77af305a1,
+  "/cms/admin/SocialTools#SocialTools": SocialTools_c4f8963d1898d8ce554e9bd77af305a1,
   "/cms/admin/CalendarFeed#CalendarFeed": CalendarFeed_ca47fbb5b54f01ffdbb26590ab101b30,
   "/cms/admin/PreviewPath#PreviewPath": PreviewPath_e9242bc70d483349ab301e7648435113,
   "/cms/fields/ColorField#ColorField": ColorField_9ed5a828c1bfaab2790703c2bdb67213,

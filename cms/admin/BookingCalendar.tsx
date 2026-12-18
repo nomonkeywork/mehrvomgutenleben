@@ -97,8 +97,9 @@ function Calendar() {
         ) : (
           <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "grid", gap: 8 }}>
             {open.map((b) => (
-              <li key={b.id} style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 12, padding: "10px 14px", border: "1px solid var(--theme-elevation-150)", borderLeft: `4px solid ${COLORS.angefragt}`, borderRadius: 4 }}>
+              <li key={b.id} style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 12, padding: "10px 14px", border: "1px solid var(--theme-elevation-150)", borderRadius: 4 }}>
                 <a href={`/admin/collections/bookings/${b.id}`} style={{ flex: "1 1 280px", color: "inherit" }}>
+                  <span title="angefragt" style={{ display: "inline-block", width: 10, height: 10, marginRight: 8, background: COLORS.angefragt }} />
                   <strong>{b.slot ? formatSlot(b.slot) : "ohne Termin"}</strong> · {b.service} · {b.name} <span style={{ color: "var(--theme-elevation-500)" }}>{b.email}</span>
                 </a>
                 <Button buttonStyle="primary" size="small" margin={false} disabled={busy === b.id} onClick={() => decide(b, "bestaetigt")}>Annehmen</Button>

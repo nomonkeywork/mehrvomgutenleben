@@ -1,4 +1,4 @@
-import type { GlobalConfig } from "payload";
+import type { Field, GlobalConfig } from "payload";
 import { admins, anyone } from "./access";
 import { registry, slugs } from "./registry";
 import { fieldsFrom, tabsFrom, type Overrides } from "./schema";
@@ -6,6 +6,9 @@ import { revalidateContent } from "./revalidate";
 import { previewUrl } from "./preview";
 
 type E = { label: string; description: string; path: string; defaults: Record<string, unknown>; tabs?: Record<string, string>; overrides?: Overrides; flat?: boolean };
+
+// display only (no column): calendar subscription link below the Sprechzeiten
+const calendarFeed: Field = { name: "kalenderAbo", type: "ui", admin: { components: { Field: "/cms/admin/CalendarFeed#CalendarFeed" } } };
 
 const GENERAL = new Set(["website", "design", "bilder", "termine", "rechtliches"]);
 
@@ -26,8 +29,9 @@ export const globals: GlobalConfig[] = [...slugs.filter((s) => !GENERAL.has(s)),
     versions: { max: 50, drafts: { autosave: { interval: 800 } } },
     access: { read: anyone, update: admins },
     hooks: { afterChange: [revalidateContent] },
-    fields: e.flat
-      ? fieldsFrom(e.defaults, "", e.overrides ?? {})
-      : [{ type: "tabs", tabs: tabsFrom(e.defaults, e.tabs ?? {}, e.overrides ?? {}) }],
+    fields: [
+      ...(e.flat ? fieldsFrom(e.defaults, "", e.overrides ?? {}) : [{ type: "tabs", tabs: tabsFrom(e.defaults, e.tabs ?? {}, e.overrides ?? {}) } as const]),
+      ...(slug === "termine" ? [calendarFeed] : []),
+    ],
   };
 });

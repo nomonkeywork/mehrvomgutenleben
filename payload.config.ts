@@ -28,6 +28,13 @@ export default buildConfig({
     user: Users.slug,
     meta: { titleSuffix: " – Mehr vom guten Leben" },
     importMap: { baseDir: path.resolve(dirname) },
+    livePreview: {
+      breakpoints: [
+        { name: "mobile", label: "Smartphone", width: 390, height: 844 },
+        { name: "tablet", label: "Tablet", width: 820, height: 1180 },
+        { name: "desktop", label: "Desktop", width: 1440, height: 900 },
+      ],
+    },
   },
   i18n: { supportedLanguages: { de }, fallbackLanguage: "de" },
   collections: [Media, Users],

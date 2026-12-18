@@ -36,7 +36,8 @@ for (const slug of slugs) {
     continue;
   }
   const data = toCms(registry[slug].defaults, (img) => ids.get(path.basename((img.src as { src: string }).src)));
-  await payload.updateGlobal({ slug, data: data as Record<string, unknown> });
+  // globals have drafts: publish, or the content would only exist as a draft
+  await payload.updateGlobal({ slug, data: { ...(data as Record<string, unknown>), _status: "published" } });
   payload.logger.info(`${slug}: gespeichert`);
 }
 process.exit(0);

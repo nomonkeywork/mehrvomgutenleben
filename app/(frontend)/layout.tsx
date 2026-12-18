@@ -4,6 +4,8 @@ import "./globals.css";
 import { getContent } from "@/cms/content";
 import Navbar from "@/components/sections/Navbar";
 import Footer from "@/components/sections/Footer";
+import DraftTools from "@/components/preview/DraftTools";
+import { Suspense } from "react";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -41,6 +43,10 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         <noscript dangerouslySetInnerHTML={{ __html: "<style>[data-reveal]>*,[data-anim]{visibility:visible!important}</style>" }} />
         <Navbar nav={nav} navCta={navCta} phone={phone} brand={site.brand} />
         {children}
+        {/* draftMode() is per request; the rest of the page stays prerendered */}
+        <Suspense fallback={null}>
+          <DraftTools />
+        </Suspense>
         <Footer />
       </body>
     </html>

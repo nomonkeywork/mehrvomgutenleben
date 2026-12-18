@@ -1,5 +1,6 @@
 import config from "@payload-config";
 import { cacheLife, cacheTag } from "next/cache";
+import { draftMode } from "next/headers";
 import { getPayload } from "payload";
 import type { Service } from "@/lib/schedule";
 import { registry, type Slug } from "./registry";
@@ -15,7 +16,9 @@ export async function getContent<S extends Slug>(slug: S): Promise<Content<S>> {
   const defaults = registry[slug].defaults as Content<S>;
   if (!process.env.DATABASE_URL) return defaults;
   const payload = await getPayload({ config });
-  const doc = await payload.findGlobal({ slug, depth: 1 });
+  // In draft mode (live preview) Next.js re-runs this on every request and the latest draft is shown.
+  const { isEnabled: draft } = await draftMode();
+  const doc = await payload.findGlobal({ slug, depth: 1, draft });
   return doc.updatedAt ? fromCms(doc, defaults) : defaults;
 }
 

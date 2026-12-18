@@ -8,6 +8,10 @@ import React from 'react'
 
 import { importMap } from './admin/importMap.js'
 
+// Payload's admin renders per request (it reads the clock and the session); opt it out of
+// Next.js instant-navigation/prerender validation, like the admin page.
+export const instant = false
+
 type Args = {
   children: React.ReactNode
 }

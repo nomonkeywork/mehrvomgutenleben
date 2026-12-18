@@ -4,10 +4,10 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Suspense, use, useCallback, useEffect, useState } from "react";
 import { browser } from "react-dom";
-import { WEEKDAY_SHORT, berlinDate, formatSlot, shortDate } from "@/lib/schedule";
+import { WEEKDAY_SHORT, berlinDate, formatSlot, shortDate, type Block } from "@/lib/schedule";
 
 // Above the "Terminanfragen" list: open requests to accept/decline, and a week calendar with
-// Sprechzeiten (grey = closed), confirmed (green) and requested (amber) appointments.
+// Sprechzeiten (grey = closed), confirmed (green) and requested (amber) appointments, and times blocked in iCloud (striped).
 
 type Booking = { id: number; status: "angefragt" | "bestaetigt" | "abgelehnt"; slot?: string | null; minutes?: number | null; service?: string | null; name?: string; email?: string };
 type Termine = { hours?: { start?: string; end?: string }[]; closedDates?: { value?: string }[] };
@@ -19,6 +19,8 @@ const addDays = (date: string, n: number) => {
 };
 const mondayOf = (date: string) => addDays(date, -((new Date(`${date}T12:00Z`).getUTCDay() + 6) % 7));
 const COLORS = { bestaetigt: "var(--theme-success-500)", angefragt: "var(--theme-warning-500)" } as const;
+const STRIPES = "repeating-linear-gradient(135deg, var(--theme-elevation-200) 0 5px, transparent 5px 10px)";
+const hhmm = (m: number) => `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
 
 async function api<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(`/api${path}`, { credentials: "include", ...init, headers: { "Content-Type": "application/json" } });
@@ -44,15 +46,19 @@ function Calendar() {
   const [termine, setTermine] = useState<Termine>({});
   const [weekDocs, setWeekDocs] = useState<Booking[]>([]);
   const [open, setOpen] = useState<Booking[]>([]);
+  const [icloud, setIcloud] = useState<Block[]>([]);
   const [busy, setBusy] = useState<number | null>(null);
 
   const load = useCallback(async () => {
     try {
-      const [t, w, o] = await Promise.all([
+      const [t, w, o, ic] = await Promise.all([
         api<Termine>("/globals/termine?depth=0"),
         api<{ docs: Booking[] }>(query({ "[slot][greater_than_equal]": `${week}T00:00`, "[slot][less_than]": `${addDays(week, 7)}T00:00`, "[status][not_equals]": "abgelehnt" })),
         api<{ docs: Booking[] }>(query({ "[status][equals]": "angefragt" }, "&sort=slot")),
+        // optional extra: without a calendar link (or if iCloud is down) the rest still loads
+        api<{ blocks: Block[] }>("/kalender/blockiert").catch(() => ({ blocks: [] })),
       ]);
+      setIcloud(ic.blocks);
       setTermine(t);
       setWeekDocs(w.docs);
       setOpen(o.docs);
@@ -138,8 +144,17 @@ function Calendar() {
                     const r = hoursOf(d);
                     const inHours = r && h * 60 >= r[0] && h * 60 < r[1];
                     const here = weekDocs.filter((b) => b.slot?.startsWith(`${d}T${String(h).padStart(2, "0")}`));
+                    const blocked = icloud.filter((b) => b.slot.startsWith(d) && toMin(b.slot.slice(11)) < (h + 1) * 60 && toMin(b.slot.slice(11)) + b.minutes > h * 60);
+                    // label once per block: in its first visible hour
+                    const labels = blocked.filter((b) => Math.max(Math.floor(toMin(b.slot.slice(11)) / 60), first) === h);
+                    const bg = inHours ? undefined : "var(--theme-elevation-100)";
                     return (
-                      <td key={d} style={{ verticalAlign: "top", height: 34, padding: 2, border: "1px solid var(--theme-elevation-100)", background: inHours ? undefined : "var(--theme-elevation-100)" }}>
+                      <td key={d} style={{ verticalAlign: "top", height: 34, padding: 2, border: "1px solid var(--theme-elevation-100)", background: blocked.length ? (bg ? `${STRIPES}, ${bg}` : STRIPES) : bg }}>
+                        {labels.map((b) => (
+                          <div key={b.slot} title="Im iCloud-Kalender blockiert: auf der Website belegt" style={{ padding: "2px 6px", marginBottom: 2, color: "var(--theme-elevation-800)", fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                            {b.minutes >= 1440 ? "ganztägig" : `${b.slot.slice(11)}–${hhmm(toMin(b.slot.slice(11)) + b.minutes)}`} blockiert
+                          </div>
+                        ))}
                         {here.map((b) => (
                           <a
                             key={b.id}
@@ -162,6 +177,7 @@ function Calendar() {
           <span><span style={{ display: "inline-block", width: 10, height: 10, marginRight: 6, background: COLORS.bestaetigt }} />bestätigt (auf der Website belegt)</span>
           <span><span style={{ display: "inline-block", width: 10, height: 10, marginRight: 6, background: COLORS.angefragt }} />angefragt (noch frei)</span>
           <span><span style={{ display: "inline-block", width: 10, height: 10, marginRight: 6, background: "var(--theme-elevation-100)" }} />außerhalb der Sprechzeiten</span>
+          <span><span style={{ display: "inline-block", width: 10, height: 10, marginRight: 6, background: STRIPES, border: "1px solid var(--theme-elevation-200)" }} />im iCloud-Kalender blockiert (auf der Website belegt)</span>
         </p>
       </section>
     </div>

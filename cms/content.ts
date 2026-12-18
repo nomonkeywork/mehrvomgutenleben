@@ -53,9 +53,14 @@ async function getCalendarBlocks(url: string): Promise<Block[]> {
 /** getSchedule plus the iCloud busy times: for the pages and API that show or check free slots (not the footer etc.,
  *  which would otherwise re-render every 5 minutes too). */
 export async function getBookingSchedule() {
-  const s = await getSchedule();
-  const url = icloudUrl(s.blockedCalendar);
-  return url ? { ...s, blocks: [...s.blocks, ...(await getCalendarBlocks(url))] } : s;
+  const [s, icloud] = await Promise.all([getSchedule(), getIcloudBlocks()]);
+  return icloud.length ? { ...s, blocks: [...s.blocks, ...icloud] } : s;
+}
+
+/** Only the iCloud busy times (also shown in the admin week calendar). */
+export async function getIcloudBlocks(): Promise<Block[]> {
+  const url = icloudUrl((await getContent("termine")).blockedCalendar);
+  return url ? getCalendarBlocks(url) : [];
 }
 
 /** Bookable services, opening hours and confirmed appointments in the shape lib/schedule.ts works with. */

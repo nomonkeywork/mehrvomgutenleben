@@ -10,7 +10,7 @@ const protectRoles: FieldHook = ({ req, value, context }) => {
 export const Users: CollectionConfig = {
   slug: "users",
   labels: { singular: "Benutzer", plural: "Benutzer" },
-  admin: { useAsTitle: "username", group: "Verwaltung" },
+  admin: { useAsTitle: "username", group: "Verwaltung", description: "Wer sich anmelden darf. Hier auch die eigene E-Mail-Adresse für „Passwort vergessen“ eintragen." },
   auth: {
     loginWithUsername: { allowEmailLogin: true, requireEmail: false },
     tokenExpiration: 7200, // 2 h

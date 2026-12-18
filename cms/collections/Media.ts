@@ -5,8 +5,9 @@ import { revalidateContent } from "../revalidate";
 
 export const Media: CollectionConfig = {
   slug: "media",
-  labels: { singular: "Bild", plural: "Bilder (Mediathek)" },
-  admin: { group: "Allgemein" },
+  labels: { singular: "Bild", plural: "Mediathek" },
+  // Not in the menu: photos are chosen and uploaded from the "Bilder" page, which would otherwise look like a duplicate.
+  admin: { group: "Allgemein", hidden: true, description: "Alle hochgeladenen Fotos.", defaultColumns: ["filename", "alt"] },
   access: { read: anyone, create: admins, update: admins, delete: admins },
   upload: { mimeTypes: ["image/*"] },
   hooks: {
@@ -25,6 +26,6 @@ export const Media: CollectionConfig = {
   },
   fields: [
     { name: "alt", label: "Alternativtext", type: "text" },
-    { name: "blurDataURL", type: "text", admin: { hidden: true } },
+    { name: "blurDataURL", type: "text", admin: { hidden: true, disableListColumn: true, disableListFilter: true } },
   ],
 };

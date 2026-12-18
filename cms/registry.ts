@@ -40,17 +40,19 @@ const radiusOptions = Object.entries(RADII).map(([value, label]) => ({ value, la
 
 const COMMON = { "meta.title": { admin: { description: "Titel im Browser-Tab und bei Google" } } };
 
-type Entry = { label: string; path: string; defaults: Record<string, unknown>; tabs?: Record<string, string>; overrides?: Overrides; flat?: boolean };
+type Entry = { label: string; description: string; path: string; defaults: Record<string, unknown>; tabs?: Record<string, string>; overrides?: Overrides; flat?: boolean };
 
 export const registry = {
   website: {
     label: "Website & Navigation",
+    description: "Seitentitel, Hauptmenü, Telefon, E-Mail und Footer – erscheint auf jeder Seite.",
     path: "/",
     defaults: { site, nav, navCta, phone, email, footer },
     tabs: { site: "Allgemein", nav: "Hauptmenü", navCta: "Menü-Button", phone: "Telefon", email: "E-Mail", footer: "Footer" },
   },
   startseite: {
     label: "Startseite",
+    description: "Alle Abschnitte der Startseite, vom Kopfbereich bis zum Abschluss-Banner.",
     path: "/",
     defaults: { hero, welcome, adhs, benefits, services, approach, process, business, testimonials, ctaBand },
     tabs: { hero: "Kopfbereich", welcome: "Willkommen", adhs: "ADHS", benefits: "ADHS-Karten", services: "Therapie & Coaching", approach: "Mein Ansatz", process: "So funktioniert es", business: "Für Unternehmen", testimonials: "Stimmen", ctaBand: "Abschluss-Banner" },
@@ -58,42 +60,49 @@ export const registry = {
   },
   "online-therapie": {
     label: "Online Therapie",
+    description: "Seite „Online Therapie“: Angebot, Preise, Pakete und FAQ.",
     path: "/online-therapie",
     defaults: onlineTherapie,
     tabs: { meta: "SEO", header: "Kopfbereich", features: "Merkmale", hilfe: "Wobei ich helfe", angebot: "Angebot", kosten: "Preise", pakete: "Pakete", vorteile: "Vorteile", start: "So starten wir", faq: "FAQ" },
   },
   verhaltenstherapie: {
     label: "Verhaltenstherapie",
+    description: "Seite „Verhaltenstherapie“: Methoden, Pakete und FAQ.",
     path: "/online-therapie/verhaltenstherapie",
     defaults: verhaltenstherapie,
     tabs: { meta: "SEO", header: "Kopfbereich", methoden: "Methoden", hilfe: "Wobei ich helfe", pakete: "Pakete", faq: "FAQ" },
   },
   "adhs-therapie": {
     label: "ADHS-Therapie",
+    description: "Seite „ADHS-Therapie“: Ablauf, Pakete, meine Geschichte und FAQ.",
     path: "/online-therapie/adhs-therapie",
     defaults: adhsTherapie,
     tabs: { meta: "SEO", header: "Kopfbereich", verstehen: "ADHS verstehen", ablauf: "Ablauf", pakete: "Pakete", geschichte: "Meine Geschichte", faq: "FAQ" },
   },
   unternehmen: {
     label: "Für Unternehmen",
+    description: "Seite „Für Unternehmen“: MHFA-Kurs, Formate und FAQ.",
     path: "/unternehmen",
     defaults: { meta: u.meta, hero: u.hero, challenges: u.challenges, mhfa: u.mhfa, audiences: u.audiences, collaboration: u.collaboration, course: u.course, courseGoal: u.courseGoal, courseContents: u.courseContents, formats: u.formats, organisation: u.organisation, faq: u.faq },
     tabs: { meta: "SEO", hero: "Kopfbereich", challenges: "Herausforderungen", mhfa: "MHFA", audiences: "Zielgruppen", collaboration: "Zusammenarbeit", course: "Kurs", courseGoal: "Kursziel", courseContents: "Kursinhalte", formats: "Formate", organisation: "Organisation", faq: "FAQ" },
   },
   "ueber-mich": {
     label: "Über mich",
+    description: "Seite „Über mich“: Geschichte, Qualifikationen und Arbeitsweise.",
     path: "/ueber-mich",
     defaults: { meta: m.meta, hero: m.hero, story: m.story, adhs: m.adhs, qualifications: m.qualifications, workStyle: m.workStyle, languages: m.languages },
     tabs: { meta: "SEO", hero: "Kopfbereich", story: "Meine Geschichte", adhs: "ADHS", qualifications: "Qualifikationen", workStyle: "Arbeitsweise", languages: "Sprachen" },
   },
   "termin-buchen": {
     label: "Termin buchen",
+    description: "Texte der Buchungsseite und des Termin-Widgets auf der Startseite.",
     path: "/termin-buchen",
     defaults: { page, booking, picker },
     tabs: { page: "Seite", booking: "Buchungsformular", picker: "Termin-Widget (Startseite)" },
   },
   termine: {
     label: "Leistungen & Sprechzeiten",
+    description: "Buchbare Leistungen mit Preisen, Sprechzeiten und geschlossene Tage.",
     path: "/termin-buchen",
     defaults: {
       services: bookingServices,
@@ -114,6 +123,7 @@ export const registry = {
   },
   rechtliches: {
     label: "Impressum & Datenschutz",
+    description: "Texte von Impressum und Datenschutzerklärung.",
     path: "/impressum",
     defaults: { impressum, datenschutz },
     tabs: { impressum: "Impressum", datenschutz: "Datenschutz" },
@@ -121,6 +131,7 @@ export const registry = {
   },
   design: {
     label: "Design (Farben & Schriften)",
+    description: "Farben, Schriften und Ecken der ganzen Website.",
     path: "/",
     defaults: theme,
     tabs: { colors: "Farben", fonts: "Schriften", shape: "Ecken" },
@@ -135,6 +146,7 @@ export const registry = {
   },
   bilder: {
     label: "Bilder",
+    description: "Welches Foto wo erscheint. Hier auch neue Fotos hochladen.",
     path: "/",
     defaults: images,
     flat: true,

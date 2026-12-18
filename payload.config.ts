@@ -28,6 +28,11 @@ export default buildConfig({
     user: Users.slug,
     meta: { titleSuffix: " – Mehr vom guten Leben" },
     importMap: { baseDir: path.resolve(dirname) },
+    // pages first, each card with its description (cms/admin/Dashboard.tsx) instead of Payload's plain card grid
+    dashboard: {
+      widgets: [{ slug: "inhalte", label: "Inhalte", Component: "/cms/admin/Dashboard#Dashboard", minWidth: "full" }],
+      defaultLayout: [{ widgetSlug: "inhalte", width: "full" }],
+    },
     livePreview: {
       breakpoints: [
         { name: "mobile", label: "Smartphone", width: 390, height: 844 },

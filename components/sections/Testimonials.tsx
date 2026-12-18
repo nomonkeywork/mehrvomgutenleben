@@ -2,9 +2,10 @@ import Image from "next/image";
 import { aura } from "@/components/ui/aura";
 import SectionHeading from "@/components/ui/SectionHeading";
 import Reveal from "@/components/ui/Reveal";
-import { testimonials, images } from "@/lib/content";
+import { getContent } from "@/cms/content";
 
-export default function Testimonials() {
+export default async function Testimonials() {
+  const [{ testimonials }, images] = await Promise.all([getContent("startseite"), getContent("bilder")]);
   return (
     <section className="bg-base-100 py-24 md:py-32" aria-labelledby="testimonials-title">
       <div className="mx-auto max-w-6xl px-6">

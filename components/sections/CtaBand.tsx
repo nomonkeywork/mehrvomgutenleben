@@ -2,9 +2,9 @@
 import { useRef } from "react";
 import Image from "next/image";
 import { gsap, useGSAP, reducedMotion } from "@/lib/gsap";
-import { ctaBand, images } from "@/lib/content";
+import type { ctaBand as CtaBandContent, Img } from "@/lib/content";
 
-export default function CtaBand() {
+export default function CtaBand({ ctaBand, image }: { ctaBand: typeof CtaBandContent; image: Img }) {
   const ref = useRef<HTMLDivElement>(null);
   useGSAP(
     () => {
@@ -17,7 +17,7 @@ export default function CtaBand() {
   return (
     <section id="kontakt" className="bg-base-100 px-6 pb-24 md:pb-32" aria-labelledby="cta-title">
       <div ref={ref} data-anim className="relative isolate mx-auto max-w-6xl overflow-hidden rounded-box bg-primary px-6 py-16 text-center text-primary-content md:py-24">
-        <Image src={images.cta.src} alt={images.cta.alt} fill placeholder="blur" sizes="(min-width: 1152px) 1152px, 100vw" className="-z-20 object-cover" />
+        <Image src={image.src} alt={image.alt} fill placeholder="blur" sizes="(min-width: 1152px) 1152px, 100vw" className="-z-20 object-cover" />
         {/* Strong overlay keeps white text readable on the bright sky. */}
         <div aria-hidden className="absolute inset-0 -z-10 bg-[oklch(40%_0.07_180/0.85)]" />
         <p className="text-xs font-semibold uppercase tracking-[0.2em] opacity-80">{ctaBand.eyebrow}</p>

@@ -1,9 +1,10 @@
 import SectionHeading from "@/components/ui/SectionHeading";
 import { aura } from "@/components/ui/aura";
 import Reveal from "@/components/ui/Reveal";
-import { benefits, adhs } from "@/lib/content";
+import { getContent } from "@/cms/content";
 
-export default function BenefitsGrid() {
+export default async function BenefitsGrid() {
+  const { benefits, adhs } = await getContent("startseite");
   return (
     <section className="bg-base-200 py-24 md:py-32" aria-labelledby="benefits-title">
       <div className="mx-auto max-w-6xl px-6">

@@ -1,0 +1,106 @@
+// Which content goes into which CMS global (one admin page per site page), with tab labels per section.
+// The objects from lib/content are the defaults: they shape the admin fields and seed the database.
+import { adhs, approach, benefits, business, ctaBand, email, footer, hero, images, nav, navCta, phone, process, services, site, testimonials, welcome } from "@/lib/content";
+import { onlineTherapie } from "@/lib/content/online-therapie";
+import { verhaltenstherapie } from "@/lib/content/verhaltenstherapie";
+import { adhsTherapie } from "@/lib/content/adhs-therapie";
+import * as u from "@/lib/content/unternehmen";
+import * as m from "@/lib/content/ueber-mich";
+import { booking, page, picker } from "@/lib/content/termin-buchen";
+import { datenschutz, impressum } from "@/lib/content/legal";
+import { closedDates, services as bookingServices, WEEKDAY_LONG, weeklyHours } from "@/lib/schedule";
+import type { Overrides } from "./schema";
+
+const hhmm = (v: unknown) => (!v || /^([01]\d|2[0-3]):[0-5]\d$/.test(String(v)) ? true : "Bitte als HH:MM eingeben, z. B. 09:00");
+const ymd = (v: unknown) => (/^\d{4}-\d{2}-\d{2}$/.test(String(v ?? "")) ? true : "Bitte als JJJJ-MM-TT eingeben, z. B. 2026-12-24");
+const COMMON = { "meta.title": { admin: { description: "Titel im Browser-Tab und bei Google" } } };
+
+type Entry = { label: string; defaults: Record<string, unknown>; tabs?: Record<string, string>; overrides?: Overrides; flat?: boolean };
+
+export const registry = {
+  website: {
+    label: "Website & Navigation",
+    defaults: { site, nav, navCta, phone, email, footer },
+    tabs: { site: "Allgemein", nav: "Hauptmenü", navCta: "Menü-Button", phone: "Telefon", email: "E-Mail", footer: "Footer" },
+  },
+  startseite: {
+    label: "Startseite",
+    defaults: { hero, welcome, adhs, benefits, services, approach, process, business, testimonials, ctaBand },
+    tabs: { hero: "Kopfbereich", welcome: "Willkommen", adhs: "ADHS", benefits: "ADHS-Karten", services: "Therapie & Coaching", approach: "Mein Ansatz", process: "So funktioniert es", business: "Für Unternehmen", testimonials: "Stimmen", ctaBand: "Abschluss-Banner" },
+    overrides: { "services.groups.items": { admin: { description: "Nummern der Einträge oben (0 = erster Eintrag)" } } },
+  },
+  "online-therapie": {
+    label: "Online Therapie",
+    defaults: onlineTherapie,
+    tabs: { meta: "SEO", header: "Kopfbereich", features: "Merkmale", hilfe: "Wobei ich helfe", angebot: "Angebot", kosten: "Preise", pakete: "Pakete", vorteile: "Vorteile", start: "So starten wir", faq: "FAQ" },
+  },
+  verhaltenstherapie: {
+    label: "Verhaltenstherapie",
+    defaults: verhaltenstherapie,
+    tabs: { meta: "SEO", header: "Kopfbereich", methoden: "Methoden", hilfe: "Wobei ich helfe", pakete: "Pakete", faq: "FAQ" },
+  },
+  "adhs-therapie": {
+    label: "ADHS-Therapie",
+    defaults: adhsTherapie,
+    tabs: { meta: "SEO", header: "Kopfbereich", verstehen: "ADHS verstehen", ablauf: "Ablauf", pakete: "Pakete", geschichte: "Meine Geschichte", faq: "FAQ" },
+  },
+  unternehmen: {
+    label: "Für Unternehmen",
+    defaults: { meta: u.meta, hero: u.hero, challenges: u.challenges, mhfa: u.mhfa, audiences: u.audiences, collaboration: u.collaboration, course: u.course, courseGoal: u.courseGoal, courseContents: u.courseContents, formats: u.formats, organisation: u.organisation, faq: u.faq },
+    tabs: { meta: "SEO", hero: "Kopfbereich", challenges: "Herausforderungen", mhfa: "MHFA", audiences: "Zielgruppen", collaboration: "Zusammenarbeit", course: "Kurs", courseGoal: "Kursziel", courseContents: "Kursinhalte", formats: "Formate", organisation: "Organisation", faq: "FAQ" },
+  },
+  "ueber-mich": {
+    label: "Über mich",
+    defaults: { meta: m.meta, hero: m.hero, story: m.story, adhs: m.adhs, qualifications: m.qualifications, workStyle: m.workStyle, languages: m.languages },
+    tabs: { meta: "SEO", hero: "Kopfbereich", story: "Meine Geschichte", adhs: "ADHS", qualifications: "Qualifikationen", workStyle: "Arbeitsweise", languages: "Sprachen" },
+  },
+  "termin-buchen": {
+    label: "Termin buchen",
+    defaults: { page, booking, picker },
+    tabs: { page: "Seite", booking: "Buchungsformular", picker: "Termin-Widget (Startseite)" },
+  },
+  termine: {
+    label: "Leistungen & Sprechzeiten",
+    defaults: {
+      services: bookingServices,
+      hours: WEEKDAY_LONG.map((day, i) => ({ day, start: weeklyHours[i]?.[0] ?? "", end: weeklyHours[i]?.[1] ?? "" })),
+      closedDates,
+    },
+    tabs: { services: "Leistungen", hours: "Sprechzeiten", closedDates: "Geschlossene Tage" },
+    overrides: {
+      "services.id": { label: "ID", admin: { description: "Wird in Links verwendet (?service=…); nur ändern, wenn alle Links angepasst werden." } },
+      "services.group": { type: "select", label: "Gruppe", options: [{ label: "Privatpersonen", value: "privat" }, { label: "Unternehmen", value: "unternehmen" }] },
+      "services.needsSlot": { label: "Wunschtermin wählbar" },
+      hours: { minRows: 7, maxRows: 7, admin: { description: "Sonntag bis Samstag; Start und Ende leer lassen = keine Termine." } },
+      "hours.day": { label: "Tag", admin: { readOnly: true } },
+      "hours.start": { label: "Von", validate: hhmm },
+      "hours.end": { label: "Bis", validate: hhmm },
+      "closedDates.value": { label: "Datum", validate: ymd },
+    },
+  },
+  rechtliches: {
+    label: "Impressum & Datenschutz",
+    defaults: { impressum, datenschutz },
+    tabs: { impressum: "Impressum", datenschutz: "Datenschutz" },
+    overrides: { "impressum.value": { label: "Absatz" }, "datenschutz.value": { label: "Absatz" } },
+  },
+  bilder: {
+    label: "Bilder",
+    defaults: images,
+    flat: true,
+    overrides: {
+      lead: { label: "Titelbild Startseite" },
+      hero: { label: "Foto am Felsen (Über mich)" },
+      portrait: { label: "Porträt (Startseite: Willkommen · Über mich · ADHS-Therapie · Unternehmen)" },
+      approach: { label: "Foto am Meer (Startseite: Mein Ansatz · Verhaltenstherapie · Unternehmen)" },
+      testimonials: { label: "Foto mit Hunden (Startseite: Stimmen · ADHS-Therapie)" },
+      business: { label: "Foto auf der Bank (Startseite: Für Unternehmen · Unternehmen)" },
+      process: { label: "Foto am Felsen (Startseite: So funktioniert es)" },
+      cta: { label: "Startseite: Abschluss-Banner (Hintergrund)" },
+    },
+  },
+} satisfies Record<string, Entry>;
+
+export type Slug = keyof typeof registry;
+export const slugs = Object.keys(registry) as Slug[];
+for (const e of Object.values(registry) as Entry[]) e.overrides = { ...COMMON, ...e.overrides };

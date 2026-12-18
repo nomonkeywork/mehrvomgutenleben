@@ -85,6 +85,7 @@ export const picker = {
   title: "Nächste Termine", // NEW
   label: "Kennenlerngespräch", // NEW
   times: "Zeiten", // NEW, "4 Zeiten"
+  booked: "belegt", // NEW
   summary: "Kostenloses Kennenlerngespräch per Videocall.",
   cta: "Termin anfragen", // NEW
   all: "Alle Termine", // NEW

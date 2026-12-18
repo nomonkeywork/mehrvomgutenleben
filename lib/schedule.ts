@@ -170,3 +170,14 @@ export function calendarDays(now: Date, h: Hours = defaultHours, blocks: Block[]
   }
   return days;
 }
+
+/** Hero widget: four times spread over the day (ending with the latest), taken ones marked.
+ *  If all four are taken but the day still has a free time, the latest free one replaces the last. */
+export function pickerTimes(slots: Slot[], blocks: Block[]): (Slot & { taken: boolean })[] {
+  const marked = slots.map((s) => ({ ...s, taken: isBlocked(s.id, blocks) }));
+  const n = marked.length - 1;
+  const shown = [...new Set([0, Math.round(n / 3), Math.round((2 * n) / 3), n])].map((i) => marked[i]);
+  const free = marked.findLast((s) => !s.taken);
+  if (!free || shown.some((s) => !s.taken)) return shown;
+  return [...shown.slice(0, -1), free].sort((a, b) => a.time.localeCompare(b.time));
+}

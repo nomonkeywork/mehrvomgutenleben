@@ -3,12 +3,9 @@ import { Suspense, use, useState } from "react";
 import { browser } from "react-dom";
 import NextLink from "next/link";
 import type { picker } from "@/lib/content/termin-buchen";
-import { WEEKDAY_SHORT, formatSlot, isBlocked, shortDate, upcomingDays, type Block, type Hours, type Slot } from "@/lib/schedule";
+import { WEEKDAY_SHORT, formatSlot, pickerTimes, shortDate, upcomingDays, type Block, type Hours } from "@/lib/schedule";
 
 type Props = { copy: typeof picker; hours: Hours; blocks: Block[] };
-
-/** Four times spread over the day, ending with the latest (evening) one, like the template widget. */
-const spread = (slots: Slot[]) => [...new Set([0, Math.round((slots.length - 1) / 3), Math.round((2 * (slots.length - 1)) / 3), slots.length - 1])].map((i) => slots[i]);
 
 /** Template hero widget "Next free appointments", pre-filling the booking form. */
 export default function NextSlotsPicker({ copy, hours, blocks }: Props) {
@@ -27,21 +24,22 @@ export default function NextSlotsPicker({ copy, hours, blocks }: Props) {
 
 function Picker({ copy, hours, blocks }: Props) {
   use(browser("Termine hängen vom heutigen Datum ab."));
-  // only free times; a fully booked day is left out
+  // a fully booked day is left out; on the others taken times show struck through
   const [days] = useState(() =>
     upcomingDays(new Date(), hours)
-      .map((d) => ({ ...d, slots: d.slots.filter((s) => !isBlocked(s.id, blocks)) }))
-      .filter((d) => d.slots.length)
+      .map((d) => ({ ...d, times: pickerTimes(d.slots, blocks) }))
+      .filter((d) => d.times.some((s) => !s.taken))
       .slice(0, 5),
   );
+  const lastFree = (i: number) => days[i]?.times.findLast((s) => !s.taken)?.id ?? "";
   const [dayIdx, setDayIdx] = useState(0);
-  const times = days.length ? spread(days[dayIdx].slots) : [];
-  const [slot, setSlot] = useState(times.at(-1)?.id ?? "");
+  const [slot, setSlot] = useState(() => lastFree(0));
   if (!slot) return <NextLink href="/termin-buchen#buchen" className="link mt-5 block">{copy.all} —</NextLink>;
+  const times = days[dayIdx].times;
 
   const pickDay = (i: number) => {
     setDayIdx(i);
-    setSlot(spread(days[i].slots).at(-1)!.id);
+    setSlot(lastFree(i));
   };
 
   return (
@@ -66,10 +64,12 @@ function Picker({ copy, hours, blocks }: Props) {
             key={s.id}
             type="button"
             aria-pressed={s.id === slot}
+            disabled={s.taken}
             onClick={() => setSlot(s.id)}
-            className={`rounded-field border border-base-300 bg-base-200 py-3 text-sm tabular-nums transition-colors aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-content ${s.evening ? "border-b-4 border-b-base-content/50" : ""}`}
+            className={`rounded-field border border-base-300 bg-base-200 py-3 text-sm tabular-nums transition-colors aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-content disabled:cursor-not-allowed disabled:bg-base-300/60 disabled:text-base-content/45 disabled:line-through ${s.evening ? "border-b-4 border-b-base-content/50" : ""}`}
           >
             {s.time}
+            {s.taken && <span className="sr-only"> ({copy.booked})</span>}
           </button>
         ))}
       </div>

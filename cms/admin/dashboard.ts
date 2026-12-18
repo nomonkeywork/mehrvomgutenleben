@@ -7,6 +7,7 @@ import { Users } from "../collections/Users";
 const entries = [
   { value: `collections/${Bookings.slug}`, label: "Terminanfragen", group: "Termine" },
   ...globals.map((g) => ({ value: `globals/${g.slug}`, label: String(g.label), group: String(g.admin?.group) })),
+  { value: "collections/social-posts", label: "Social Posts", group: "Social Media" },
   { value: `collections/${Users.slug}`, label: "Benutzer", group: "Verwaltung" },
 ];
 
@@ -33,7 +34,7 @@ export const dashboard: DashboardConfig = {
     },
   ],
   // What a user sees until they rearrange their dashboard (and after "Reset Layout").
-  defaultLayout: ["Termine", "Seiten", "Allgemein", "Verwaltung"].flatMap((group) => [
+  defaultLayout: ["Termine", "Social Media", "Seiten", "Allgemein", "Verwaltung"].flatMap((group) => [
     { widgetSlug: "heading", width: "full" as const, data: { title: group } },
     ...entries.filter((e) => e.group === group).map((e) => ({ widgetSlug: "link-card", width: "x-small" as const, data: { target: e.value } })),
   ]),

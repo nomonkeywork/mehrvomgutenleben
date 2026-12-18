@@ -155,7 +155,7 @@ export async function renderInvoicePdf(d: InvoicePdf): Promise<Buffer> {
 
         {/* Footer */}
         <View fixed style={{ position: "absolute", bottom: 28, left: 56, right: 56, borderTopWidth: 0.6, borderTopColor: RULE, paddingTop: 8, flexDirection: "row", justifyContent: "space-between" }}>
-          <Text style={[s.small, { fontSize: 7.5 }]}>
+          <Text style={[s.small, { fontSize: 7.5, flex: 1, paddingRight: 16 }]}>
             {[d.look.brand, d.sender.phone && `Tel. ${d.sender.phone}`, d.sender.email, d.sender.web].filter(Boolean).join(" · ")}
           </Text>
           <Text style={[s.small, { fontSize: 7.5 }]}>{d.sender.taxId ? `Steuernr.: ${d.sender.taxId}` : ""}</Text>

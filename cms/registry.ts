@@ -41,7 +41,7 @@ const radiusOptions = Object.entries(RADII).map(([value, label]) => ({ value, la
 
 const COMMON = { "meta.title": { admin: { description: "Titel im Browser-Tab und bei Google" } } };
 
-type Entry = { label: string; description: string; path: string; defaults: Record<string, unknown>; tabs?: Record<string, string>; overrides?: Overrides; flat?: boolean };
+type Entry = { label: string; description: string; path: string; defaults: Record<string, unknown>; tabs?: Record<string, string>; tabPaths?: Record<string, string>; overrides?: Overrides; flat?: boolean };
 
 export const registry = {
   website: {
@@ -154,6 +154,7 @@ export const registry = {
     path: "/impressum",
     defaults: { impressum, datenschutz },
     tabs: { impressum: "Impressum", datenschutz: "Datenschutz" },
+    tabPaths: { datenschutz: "/datenschutz" },
     overrides: { "impressum.value": { label: "Absatz" }, "datenschutz.value": { label: "Absatz" } },
   },
   design: {

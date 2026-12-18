@@ -1,5 +1,6 @@
 import { BookingCalendar as BookingCalendar_c5c79866f032543eb82dc45da97a62f2 } from '../../../cms/admin/BookingCalendar'
 import { CalendarFeed as CalendarFeed_ca47fbb5b54f01ffdbb26590ab101b30 } from '../../../cms/admin/CalendarFeed'
+import { PreviewPath as PreviewPath_e9242bc70d483349ab301e7648435113 } from '../../../cms/admin/PreviewPath'
 import { ColorField as ColorField_9ed5a828c1bfaab2790703c2bdb67213 } from '../../../cms/fields/ColorField'
 import { LinkCard as LinkCard_47b9a90b1fb1b8e635ffe31895a6a0e1 } from '../../../cms/admin/widgets'
 import { Heading as Heading_47b9a90b1fb1b8e635ffe31895a6a0e1 } from '../../../cms/admin/widgets'
@@ -10,6 +11,7 @@ import { VercelBlobClientUploadHandler as VercelBlobClientUploadHandler_16c82c5e
 export const importMap = {
   "/cms/admin/BookingCalendar#BookingCalendar": BookingCalendar_c5c79866f032543eb82dc45da97a62f2,
   "/cms/admin/CalendarFeed#CalendarFeed": CalendarFeed_ca47fbb5b54f01ffdbb26590ab101b30,
+  "/cms/admin/PreviewPath#PreviewPath": PreviewPath_e9242bc70d483349ab301e7648435113,
   "/cms/fields/ColorField#ColorField": ColorField_9ed5a828c1bfaab2790703c2bdb67213,
   "/cms/admin/widgets#LinkCard": LinkCard_47b9a90b1fb1b8e635ffe31895a6a0e1,
   "/cms/admin/widgets#Heading": Heading_47b9a90b1fb1b8e635ffe31895a6a0e1,

@@ -14,11 +14,12 @@ export default async function ServiceCards({ group, ids, pricesLink }: { group: 
   const { services } = await getSchedule();
   const list = services.filter((s) => s.group === group && (!ids || ids.includes(s.id)));
   return (
-    <Reveal as="ul" stagger={0.1} className="mt-14 grid gap-6 md:grid-cols-3">
+    <Reveal as="ul" stagger={0.1} className="mt-14 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
       {list.map((s) => (
         <li key={s.id} className={aura}>
           <div className="card h-full border border-base-300 bg-base-100 p-8 text-base-content">
-            <h3 className="text-3xl leading-tight">{s.title}</h3>
+            {/* 7+ letters after the break gives "Kennenlern-gespräch", not "Kennenlernge-spräch"; ! beats the mobile heading rule in globals.css. */}
+            <h3 className="text-3xl leading-tight hyphens-auto [hyphenate-limit-chars:14_6_7]!">{s.title}</h3>
             <p className="mt-4 text-base-content/75">{s.text}</p>
             <dl className="mt-6 space-y-2 border-t border-base-300 pt-6">
               <div className="flex justify-between gap-4"><dt className="text-base-content/60">Dauer</dt><dd className="tabular-nums">{s.duration}</dd></div>

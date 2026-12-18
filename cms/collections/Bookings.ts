@@ -96,6 +96,7 @@ export const Bookings: CollectionConfig = {
     { name: "email", label: "E-Mail", type: "email" },
     { name: "phone", label: "Telefon", type: "text" },
     { name: "title", label: "Anfrage", type: "text", admin: { hidden: true } },
+    { name: "invoice", type: "ui", admin: { position: "sidebar", components: { Field: "/cms/admin/InvoiceTools#CreateInvoiceButton" } } },
     { name: "verlauf", label: "E-Mail-Verlauf", type: "textarea", access: { create: () => false, update: () => false }, admin: { readOnly: true, rows: 6, condition: (d) => Boolean(d?.verlauf), description: "Welche E-Mail wann an wen ging. Texte: Termine → E-Mail-Vorlagen." } },
   ],
 };

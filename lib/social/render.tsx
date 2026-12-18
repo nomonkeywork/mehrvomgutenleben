@@ -23,7 +23,7 @@ const SITE = "mehrvomgutenleben.de";
 
 type Palette = Record<"dark" | "teal" | "mint" | "sage" | "pale" | "pink" | "white", string>;
 
-function palette(t: Theme): Palette {
+export function palette(t: Theme): Palette {
   const c = t.colors;
   const d = defaultTheme.colors;
   const hex = (v: string, fallback: string) => toHex(v) ?? toHex(fallback) ?? "#000000";
@@ -39,7 +39,7 @@ function palette(t: Theme): Palette {
 }
 
 /** The live "Design" page, so posts change with the website's colours and fonts. */
-async function getTheme(req: PayloadRequest): Promise<Theme> {
+export async function getTheme(req: PayloadRequest): Promise<Theme> {
   try {
     const doc = await req.payload.findGlobal({ slug: "design", depth: 0, req });
     return doc?.updatedAt ? (fromCms(doc, defaultTheme) as Theme) : defaultTheme;
@@ -51,7 +51,7 @@ async function getTheme(req: PayloadRequest): Promise<Theme> {
 // ImageResponse needs ttf/otf. Google Fonts serves truetype to a plain server fetch; the request comes from the
 // server while rendering in the admin, never from a site visitor. Cached per font for the life of the function.
 const fontCache = new Map<string, Promise<ArrayBuffer>>();
-function loadFont(family: string, weight: number): Promise<ArrayBuffer> {
+export function loadFont(family: string, weight: number): Promise<ArrayBuffer> {
   const key = `${family}:${weight}`;
   let p = fontCache.get(key);
   if (!p) {

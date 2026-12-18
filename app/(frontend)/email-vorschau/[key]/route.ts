@@ -16,7 +16,7 @@ export async function GET(_: Request, { params }: { params: Promise<{ key: strin
   const mail = buildMail(
     { emails, color: toHex(design.colors.primary) ?? "#2a7570", brand: website.site.brand, siteEmail: "" },
     key as EmailKey,
-    bookingVars(sample, "Montag, 11.01.2027, 09:00 Uhr"),
+    { ...bookingVars(sample, "Montag, 11.01.2027, 09:00 Uhr"), rechnungsnummer: "2027-001", betrag: "225,00 €", faellig: "26.01.2027" },
     sample,
   );
   const head = `<div style="font:13px/1.5 -apple-system,Segoe UI,Helvetica,Arial,sans-serif;background:#133b38;color:#f4f8f6;padding:10px 16px;"><strong>Betreff:</strong> ${mail.subject.replace(/</g, "&lt;")}</div>`;

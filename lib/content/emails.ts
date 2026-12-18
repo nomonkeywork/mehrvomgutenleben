@@ -62,13 +62,19 @@ export const emails = {
     "**{name}** hat den Termin abgesagt.\n\n**Leistung:** {leistung}\n**Termin:** {termin}\n**E-Mail:** {email}\n**Telefon:** {telefon}\n\nDie Zeit ist auf der Website frei.",
     "Anfrage im Admin öffnen",
   ),
+  rechnung: tpl(
+    "Deine Rechnung {rechnungsnummer}",
+    "Deine Rechnung",
+    "Hallo {vorname},\n\nanbei erhältst du die Rechnung **{rechnungsnummer}** über **{betrag}** als PDF.\n\nBitte überweise den Betrag bis zum **{faellig}** auf das in der Rechnung angegebene Konto. Am einfachsten scannst du den GiroCode auf der Rechnung mit deiner Banking-App.",
+    "",
+  ),
 };
 
 export type EmailKey = Exclude<keyof typeof emails, "allgemein">;
 export type EmailCopy = (typeof emails)[EmailKey];
 
 /** When each mail goes out, who gets it, and where its button leads. Shown in the admin above each template. */
-export const EMAIL_INFO: Record<EmailKey, { tab: string; to: "kunde" | "admin"; link: "manage" | "rebook" | "admin"; when: string }> = {
+export const EMAIL_INFO: Record<EmailKey, { tab: string; to: "kunde" | "admin"; link: "manage" | "rebook" | "admin" | "none"; when: string }> = {
   anfrage: { tab: "Anfrage", to: "kunde", link: "manage", when: "Direkt nach dem Buchungsformular auf der Website, an die anfragende Person." },
   anfrageAdmin: { tab: "Anfrage (an dich)", to: "admin", link: "admin", when: "Direkt nach dem Buchungsformular, an dich. „Antworten“ geht an die anfragende Person." },
   bestaetigt: { tab: "Bestätigt", to: "kunde", link: "manage", when: "Wenn du eine Anfrage im Admin auf „Bestätigt“ setzt." },
@@ -78,6 +84,7 @@ export const EMAIL_INFO: Record<EmailKey, { tab: string; to: "kunde" | "admin"; 
   aenderungAdmin: { tab: "Änderung (an dich)", to: "admin", link: "admin", when: "Wenn die Person über ihren Link einen anderen Termin wählt, an dich." },
   storniert: { tab: "Storniert", to: "kunde", link: "rebook", when: "Wenn die Person über den Link in ihrer E-Mail absagt." },
   storniertAdmin: { tab: "Storniert (an dich)", to: "admin", link: "admin", when: "Wenn die Person über ihren Link absagt, an dich." },
+  rechnung: { tab: "Rechnung", to: "kunde", link: "none", when: "Wenn du unter Rechnungen „Per E-Mail senden“ klickst; die Rechnung hängt als PDF an." },
 };
 
-export const PLACEHOLDERS = "{vorname}, {name}, {leistung}, {termin}, {alter_termin} (nur Verschoben/Änderung), {email}, {telefon}";
+export const PLACEHOLDERS = "{vorname}, {name}, {leistung}, {termin}, {alter_termin} (nur Verschoben/Änderung), {email}, {telefon}; bei Rechnung: {rechnungsnummer}, {betrag}, {faellig}";

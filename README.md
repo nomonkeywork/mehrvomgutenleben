@@ -50,6 +50,8 @@ npm run lint && npm test && npm run build
 ## Deployment
 Vercel (`vercel.json` pins the Next.js preset). `vercel-build` runs `payload migrate` (when `DATABASE_URL` is set) before `next build`.
 
-Env vars (Production + Preview): `DATABASE_URL` (Postgres, e.g. Neon), `PAYLOAD_SECRET` (`openssl rand -hex 32`), `BLOB_READ_WRITE_TOKEN` (Vercel Blob store), `USER_ADMIN`, `PW_ADMIN`, `NEXT_PUBLIC_SERVER_URL` (e.g. `https://www.mehrvomgutenleben.de`), plus the three booking vars above. Without `DATABASE_URL` the site renders its built-in content and the admin is unavailable. After the first deploy with a database: `DATABASE_URL=… BLOB_READ_WRITE_TOKEN=… npm run seed`.
+Functions run in `fra1` (Frankfurt, `vercel.json`), next to the database. Storage (team nomonkeywork, both `fra1`, connected to **Production only**): Prisma Postgres `mehrvomgutenleben-db`, Blob store `mehrvomgutenleben-media`. Preview deployments have no database, so they render the built-in content and `/admin` is unavailable there (a preview DB would stop unmerged migrations from touching production).
+
+Env vars: `DATABASE_URL` (Postgres), `PAYLOAD_SECRET` (`openssl rand -hex 32`), `BLOB_READ_WRITE_TOKEN` (Vercel Blob store), `USER_ADMIN`, `PW_ADMIN`, `NEXT_PUBLIC_SERVER_URL` (e.g. `https://www.mehrvomgutenleben.de`), plus the three booking vars above. Without `DATABASE_URL` the site renders its built-in content and the admin is unavailable. After the first deploy with a database: `DATABASE_URL=… BLOB_READ_WRITE_TOKEN=… npm run seed`.
 
 > Datenschutzerklärung (`lib/content/legal.ts`) is copied verbatim from the old Wix site and does not yet mention Vercel hosting or the booking form/Resend. Have it updated before launch.

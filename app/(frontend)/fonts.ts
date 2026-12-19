@@ -1,4 +1,5 @@
 import { DM_Serif_Display, Figtree, Fraunces, Geist, Geist_Mono, Inter, Lora, Nunito_Sans, Playfair_Display, Source_Sans_3, Young_Serif } from "next/font/google";
+import localFont from "next/font/local";
 import type { FontKey } from "@/lib/theme";
 
 // All fonts are self-hosted (no requests to Google). The page only downloads the ones the theme uses; preload only the defaults.
@@ -15,6 +16,8 @@ const fraunces = Fraunces({ subsets: ["latin", "latin-ext"], preload: false, var
 const playfairDisplay = Playfair_Display({ subsets: ["latin", "latin-ext"], preload: false, variable: "--font-playfair-display" });
 const lora = Lora({ subsets: ["latin", "latin-ext"], preload: false, variable: "--font-lora" });
 const dmSerifDisplay = DM_Serif_Display({ subsets: ["latin", "latin-ext"], preload: false, weight: "400", variable: "--font-dm-serif-display" });
+// Meike's brand font (logo, letterhead), from her design files; variable weight 100–700
+const josefinSans = localFont({ src: "../../lib/fonts/josefin-sans/JosefinSans-VariableFont_wght.woff2", weight: "100 700", preload: false, variable: "--font-josefin-sans" });
 
 const fonts: Record<FontKey, { variable: string }> = {
   geist,
@@ -27,6 +30,7 @@ const fonts: Record<FontKey, { variable: string }> = {
   "playfair-display": playfairDisplay,
   lora,
   "dm-serif-display": dmSerifDisplay,
+  "josefin-sans": josefinSans,
 };
 
 export const fontVariables = [...Object.values(fonts), geistMono].map((f) => f.variable).join(" ");

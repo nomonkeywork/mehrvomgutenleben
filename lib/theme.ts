@@ -30,6 +30,7 @@ export const FONTS = {
   "playfair-display": "Playfair Display",
   lora: "Lora",
   "dm-serif-display": "DM Serif Display",
+  "josefin-sans": "Josefin Sans",
 };
 export type FontKey = keyof typeof FONTS;
 

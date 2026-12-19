@@ -6,7 +6,7 @@ const nextConfig: NextConfig = {
   // react-pdf has its own reconciler: load it from node_modules instead of bundling it (invoice PDFs)
   serverExternalPackages: ["@react-pdf/renderer"],
   // the invoice PDF reads the logo from disk at runtime
-  outputFileTracingIncludes: { "/api/[...slug]": ["./public/images/logo-brain.png"] },
+  outputFileTracingIncludes: { "/api/[...slug]": ["./public/images/logo-letterhead.png"] },
   partialPrefetching: true,
   turbopack: {
     rules: {

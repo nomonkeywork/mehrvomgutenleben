@@ -48,6 +48,18 @@ export function InvoiceTools() {
   );
 }
 
+/** Rechnungseinstellungen, next to "Speichern": sample invoice PDF with the saved settings. */
+export function SampleInvoiceButton() {
+  const { savedDocumentData } = useDocumentInfo();
+  const modified = useFormModified();
+  const version = encodeURIComponent(String(savedDocumentData?.updatedAt ?? ""));
+  return (
+    <Button el="anchor" url={`/api/globals/invoice-settings/beispiel.pdf?v=${version}`} newTab buttonStyle="secondary" size="medium" margin={false}>
+      Beispielrechnung ansehen {modified ? "(gespeicherter Stand)" : ""}
+    </Button>
+  );
+}
+
 /** Rechnungseinstellungen → Bankdaten: GiroCode with recipient, IBAN and BIC (no amount), as PNG to download. */
 export function GiroCodePreview() {
   const { savedDocumentData } = useDocumentInfo();

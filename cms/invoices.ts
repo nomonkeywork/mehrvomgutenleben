@@ -37,9 +37,31 @@ export const InvoiceSettings: GlobalConfig = {
   slug: "invoice-settings",
   label: "Rechnungseinstellungen",
   // in "Termine" right below E-Mail-Einstellungen (menu order = order in payload.config globals)
-  admin: { group: "Termine", description: "Angaben für alle Rechnungen. Leere Felder erscheinen nicht auf der Rechnung." },
+  admin: {
+    group: "Termine",
+    description: "Angaben für alle Rechnungen. Leere Felder erscheinen nicht auf der Rechnung.",
+    components: { elements: { beforeDocumentControls: ["/cms/admin/InvoiceTools#SampleInvoiceButton"] } },
+  },
   access: { read: admins, update: admins },
   endpoints: [
+    {
+      // "Beispielrechnung ansehen": the saved settings on a made-up invoice with the first two paid services
+      path: "/beispiel.pdf",
+      method: "get",
+      handler: async (req) => {
+        if (!isAdmin(req.user as U)) return deny();
+        const s = await settingsOf(req);
+        const paid = (await currentServices(req)).filter((x) => (parsePrice(x.price) ?? 0) > 0).slice(0, 2);
+        const { pdf, filename } = await invoicePdf(req, {
+          number: "Muster",
+          recipientName: "Max Mustermann",
+          recipientAddress: "Musterstraße 1\n12345 Musterstadt",
+          items: paid.map((x) => ({ beschreibung: x.title, menge: 1, preis: parsePrice(x.price) ?? 0 })),
+          mwst: s.mwst ?? 19,
+        });
+        return pdfResponse(pdf, filename);
+      },
+    },
     {
       // GiroCode without amount (recipient, IBAN, BIC): for printed material; invoices carry their own with amount
       path: "/girocode.png",
@@ -231,6 +253,9 @@ async function invoicePdf(req: PayloadRequest, inv: Inv) {
   return { pdf, gross, due, filename: `Rechnung-${inv.number}.pdf` };
 }
 
+const pdfResponse = (pdf: Buffer, filename: string) =>
+  new Response(new Uint8Array(pdf), { headers: { "Content-Type": "application/pdf", "Content-Disposition": `inline; filename="${filename}"`, "Cache-Control": "private, no-store" } });
+
 const getInvoice = (req: PayloadRequest) => req.payload.findByID({ collection: "invoices", id: param(req, "id"), depth: 0, req, overrideAccess: true }) as Promise<Inv>;
 
 const endpoints: Endpoint[] = [
@@ -240,7 +265,7 @@ const endpoints: Endpoint[] = [
     handler: async (req) => {
       if (!isAdmin(req.user as U)) return deny();
       const { pdf, filename } = await invoicePdf(req, await getInvoice(req));
-      return new Response(new Uint8Array(pdf), { headers: { "Content-Type": "application/pdf", "Content-Disposition": `inline; filename="${filename}"`, "Cache-Control": "private, no-store" } });
+      return pdfResponse(pdf, filename);
     },
   },
   {

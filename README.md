@@ -56,7 +56,7 @@ npm run lint && npm test && npm run build
 - Env: `RESEND_API_KEY` (sending key "mehrvomgutenleben" in the nomonkey.work Resend account), `BOOKING_FROM_EMAIL` (currently `termine@nomonkey.work`, verified there; switch to a mehrvomgutenleben.de address once that domain is verified in Resend, then turn off test mode).
 ## Rechnungen (invoices)
 - Collection *Rechnungen* (`cms/invoices.ts`): number per year (2026-001 …), recipient, positions (pick a service → title and price from *Leistungen & Sprechzeiten*), VAT. Prices are end prices; net and VAT are split off (`lib/invoice/calc.ts`). Fastest: *Terminanfrage → Rechnung erstellen* (takes name, e-mail, date, service).
-- PDF (`lib/invoice/pdf.tsx`, `@react-pdf/renderer`, kept external in `next.config.ts`): teal top bar, logo, theme fonts (Google Fonts TTF, like the slides), sender from *Rechnungseinstellungen*, GiroCode with amount and Verwendungszweck (`qrcode`). `GET /api/invoices/:id/pdf`, admin only.
+- PDF (`lib/invoice/pdf.tsx`, `@react-pdf/renderer`, kept external in `next.config.ts`): laid out like Meike's Word letterhead (logo `public/images/logo-letterhead.png` cut from the letterhead artwork, Josefin Sans from Google Fonts, centred footer with pink separators, punch mark), sender from *Rechnungseinstellungen*, GiroCode with amount and Verwendungszweck (`qrcode`). `GET /api/invoices/:id/pdf`, admin only.
 - *Per E-Mail senden*: template *Rechnung* in *E-Mail-Vorlagen*, PDF attached, honours test mode; logged in the invoice.
 - Global *Rechnungseinstellungen* (admin-only): sender (defaults from the Impressum), tax number, default VAT, note (e.g. § 4 Nr. 14 UStG), payment term, closing text, bank details, Verwendungszweck with `{rechnungsnummer}` / `{name}`, GiroCode PNG without amount.
 

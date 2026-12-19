@@ -8,8 +8,7 @@ import { fromCms } from "./schema";
 import { sendBookingMail, siteUrl } from "./mail";
 import { deDate, eur, fillVars, girocodePayload, nextNumber, parsePrice, totals, type InvoiceLine } from "@/lib/invoice/calc";
 import { renderInvoicePdf } from "@/lib/invoice/pdf";
-import { getTheme, loadFont, palette } from "@/lib/social/render";
-import { FONTS, theme as defaultTheme, type FontKey } from "@/lib/theme";
+import { loadFont } from "@/lib/social/render";
 import { services as defaultServices, type Service } from "@/lib/schedule";
 
 type U = { roles?: string[] | null } | null | undefined;
@@ -189,18 +188,14 @@ const numberAndTotal: CollectionBeforeChangeHook = async ({ data, originalDoc, o
   return data;
 };
 
-/** The PDF of one invoice, in the website's colours and fonts (Design page). */
+/** The PDF of one invoice, laid out like Meike's letterhead (Word template): logo, Josefin Sans, centred footer. */
 async function invoicePdf(req: PayloadRequest, inv: Inv) {
-  const [s, t, website] = await Promise.all([
+  const [s, website, regular, bold] = await Promise.all([
     settingsOf(req),
-    getTheme(req),
     req.payload.findGlobal({ slug: "website", depth: 0, req }).then((doc) => (doc?.updatedAt ? fromCms(doc, registry.website.defaults) : registry.website.defaults)),
+    loadFont("Josefin Sans", 400),
+    loadFont("Josefin Sans", 600),
   ]);
-  const p = palette(t);
-  const font = (k: string, d: string) => FONTS[(k in FONTS ? k : d) as FontKey];
-  const heading = font(t.fonts.heading, defaultTheme.fonts.heading);
-  const body = font(t.fonts.body, defaultTheme.fonts.body);
-  const [h400, b400, b600] = await Promise.all([loadFont(heading, 400), loadFont(body, 400), loadFont(body, 600)]);
   const mwst = Number(inv.mwst) || 0;
   const { gross } = totals(invLines(inv), mwst);
   const date = inv.date ?? new Date().toISOString();
@@ -229,8 +224,8 @@ async function invoicePdf(req: PayloadRequest, inv: Inv) {
     bank: { holder: s.kontoinhaber || senderLines[0] || "", name: s.bank ?? "", iban: iban.replace(/(.{4})/g, "$1 ").trim(), bic: s.bic ?? "", reference },
     note: s.hinweis ?? "",
     closing: s.abschluss ?? "",
-    look: { from: p.mint, to: p.teal, dark: p.dark, brand: website.site.brand, heading: { family: heading, data: h400 }, body: { family: body, data: b400, bold: b600 } },
-    logo: fs.readFileSync(path.join(process.cwd(), "public/images/logo-brain.png")),
+    font: { regular, bold },
+    logo: fs.readFileSync(path.join(process.cwd(), "public/images/logo-letterhead.png")),
     qr,
   });
   return { pdf, gross, due, filename: `Rechnung-${inv.number}.pdf` };

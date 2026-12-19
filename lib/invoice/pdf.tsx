@@ -1,4 +1,5 @@
-import { Defs, Document, Font, Image, LinearGradient, Page, Rect, Stop, StyleSheet, Svg, Text, View, renderToBuffer } from "@react-pdf/renderer";
+import { Document, Font, Image, Page, StyleSheet, Text, View, renderToBuffer } from "@react-pdf/renderer";
+import { Fragment } from "react";
 import { deDate, eur, percent, totals, type InvoiceLine } from "./calc";
 
 // No automatic hyphenation: names, IBANs and German compounds must not be split.
@@ -16,34 +17,38 @@ export type InvoicePdf = {
   bank: { holder: string; name: string; iban: string; bic: string; reference: string };
   note: string;
   closing: string;
-  look: { from: string; to: string; dark: string; brand: string; heading: { family: string; data: ArrayBuffer }; body: { family: string; data: ArrayBuffer; bold: ArrayBuffer } };
+  font: { regular: ArrayBuffer; bold: ArrayBuffer };
   logo: Buffer;
   qr: Buffer | null;
 };
 
-const registered = new Set<string>();
-function register(family: string, fonts: { data: ArrayBuffer; fontWeight: number }[]) {
-  if (registered.has(family)) return;
-  Font.register({ family, fonts: fonts.map((f) => ({ src: `data:font/ttf;base64,${Buffer.from(f.data).toString("base64")}`, fontWeight: f.fontWeight })) });
-  registered.add(family);
+const FAMILY = "Josefin Sans (Rechnung)";
+let registered = false;
+function register(font: InvoicePdf["font"]) {
+  if (registered) return;
+  const src = (data: ArrayBuffer) => `data:font/ttf;base64,${Buffer.from(data).toString("base64")}`;
+  Font.register({ family: FAMILY, fonts: [{ src: src(font.regular), fontWeight: 400 }, { src: src(font.bold), fontWeight: 600 }] });
+  registered = true;
 }
 
+// Measured from Meike's letterhead (Word template + Briefbogen_Word.jpg, A4 at 300 dpi; 1 mm = 2.835 pt).
+const MM = 2.835;
+const INK = "#000000";
 const MUTED = "#5b6f6a";
 const RULE = "#bfd0c9";
+const PINK = "#d9117e"; // footer separators in the Word template
+const MARK = "#e6007d"; // punch mark on the letterhead
+const LOGO = { width: 123.6, height: 71 }; // logo-letterhead.png 515 × 296 px at 300 dpi
 
-/** A4 invoice in the website's look: teal → dark green top bar, logo + brand, DIN-like address block, table, VAT, bank + GiroCode. */
+/** A4 invoice laid out like the letterhead: centred logo, address window, right-aligned dates, centred footer with pink separators. */
 export async function renderInvoicePdf(d: InvoicePdf): Promise<Buffer> {
-  const heading = `${d.look.heading.family} (Rechnung)`;
-  const body = `${d.look.body.family} (Rechnung)`;
-  register(heading, [{ data: d.look.heading.data, fontWeight: 400 }]);
-  register(body, [{ data: d.look.body.data, fontWeight: 400 }, { data: d.look.body.bold, fontWeight: 600 }]);
+  register(d.font);
   const { gross, net, vat } = totals(d.lines, d.vatRate);
-  const ink = d.look.dark;
   const s = StyleSheet.create({
-    page: { paddingTop: 0, paddingBottom: 70, paddingHorizontal: 56, fontFamily: body, fontSize: 9.5, lineHeight: 1.5, color: ink },
-    small: { fontSize: 8, color: MUTED },
+    page: { paddingTop: 40, paddingBottom: 100, paddingHorizontal: 25 * MM, fontFamily: FAMILY, fontSize: 10, lineHeight: 1.45, color: INK },
+    small: { fontSize: 8.5, color: MUTED },
     bold: { fontWeight: 600 },
-    th: { fontSize: 8, fontWeight: 600, color: MUTED, textTransform: "uppercase", letterSpacing: 0.6 },
+    th: { fontSize: 8, fontWeight: 600, color: MUTED, textTransform: "uppercase", letterSpacing: 0.8 },
     row: { flexDirection: "row", paddingVertical: 7, borderBottomWidth: 0.6, borderBottomColor: RULE },
     num: { textAlign: "right" },
   });
@@ -54,62 +59,46 @@ export async function renderInvoicePdf(d: InvoicePdf): Promise<Buffer> {
       <Text style={[{ width: col.sum }, s.num, strong ? s.bold : {}]}>{value}</Text>
     </View>
   );
+  // one footer line, parts separated by a pink "|" like the letterhead
+  const piped = (parts: string[]) =>
+    parts.filter(Boolean).map((p, i) => (
+      <Fragment key={i}>
+        {i > 0 ? <Text style={{ color: PINK }}>{"  |  "}</Text> : null}
+        {p}
+      </Fragment>
+    ));
+  // Absender: name and title first, street and town last (the Impressum format)
+  const who = d.sender.lines.slice(0, -2).join(", ");
+  const where = d.sender.lines.slice(-2);
 
   const doc = (
-    <Document title={`Rechnung ${d.number}`} author={d.sender.lines[0] ?? d.look.brand} language="de">
+    <Document title={`Rechnung ${d.number}`} author={d.sender.lines[0] ?? ""} language="de">
       <Page size="A4" style={s.page}>
-        {/* top bar like the e-mails: teal → dark green (595.28 pt = A4 width) */}
-        <Svg fixed width={595.28} height={6} style={{ marginHorizontal: -56 }}>
-          <Defs>
-            <LinearGradient id="bar" x1="0" y1="0" x2="1" y2="0">
-              <Stop offset="0" stopColor={d.look.from} />
-              <Stop offset="1" stopColor={d.look.to} />
-            </LinearGradient>
-          </Defs>
-          <Rect x="0" y="0" width="595.28" height="6" fill="url(#bar)" />
-        </Svg>
+        {/* punch mark at the left edge */}
+        <View fixed style={{ position: "absolute", left: 0, top: 142.3 * MM, width: 8 * MM, height: 1, backgroundColor: MARK }} />
 
-        {/* Logo + brand, sender */}
-        <View style={{ flexDirection: "row", justifyContent: "space-between", marginTop: 30 }}>
-          <View style={{ flexDirection: "row", alignItems: "center" }}>
-            {/* eslint-disable-next-line jsx-a11y/alt-text -- react-pdf Image draws into the PDF, no alt prop */}
-            <Image src={{ data: d.logo, format: "png" }} style={{ width: 40, height: 34, marginRight: 10 }} />
-            <Text style={{ fontFamily: heading, fontSize: 17, color: ink }}>{d.look.brand}</Text>
-          </View>
-          <View style={{ alignItems: "flex-end" }}>
-            {d.sender.lines.map((l, i) => (
-              <Text key={i} style={[s.small, i === 0 ? { color: ink, fontWeight: 600 } : {}]}>{l}</Text>
-            ))}
-          </View>
+        {/* eslint-disable-next-line jsx-a11y/alt-text -- react-pdf Image draws into the PDF, no alt prop */}
+        <Image src={{ data: d.logo, format: "png" }} style={{ ...LOGO, alignSelf: "center" }} />
+
+        {/* address window: 50.8 mm from the top, like the Word template */}
+        <View style={{ marginTop: 50.8 * MM - 40 - LOGO.height, height: 72, fontSize: 9 }}>
+          <Text>{d.recipient.name}</Text>
+          {d.recipient.lines.map((l, i) => (
+            <Text key={i}>{l}</Text>
+          ))}
         </View>
 
-        {/* Address block + invoice data */}
-        <View style={{ flexDirection: "row", justifyContent: "space-between", marginTop: 38 }}>
-          <View style={{ width: 300 }}>
-            <Text style={[s.small, { fontSize: 7, marginBottom: 6, textDecoration: "underline" }]}>{d.sender.lines.join(" · ")}</Text>
-            <Text>{d.recipient.name}</Text>
-            {d.recipient.lines.map((l, i) => (
-              <Text key={i}>{l}</Text>
-            ))}
-          </View>
-          <View style={{ width: 170 }}>
-            {[
-              ["Rechnungsnr.", d.number],
-              ["Rechnungsdatum", deDate(d.date)],
-              ["Leistungsdatum", d.serviceDate || deDate(d.date)],
-            ].map(([k, v]) => (
-              <View key={k} style={{ flexDirection: "row", justifyContent: "space-between" }}>
-                <Text style={s.small}>{k}</Text>
-                <Text>{v}</Text>
-              </View>
-            ))}
-          </View>
+        {/* where the letter has its date */}
+        <View style={{ alignItems: "flex-end", marginTop: 52 }}>
+          <Text>Rechnungsdatum: {deDate(d.date)}</Text>
+          <Text>Leistungsdatum: {d.serviceDate || deDate(d.date)}</Text>
         </View>
 
-        <Text style={{ fontFamily: heading, fontSize: 24, marginTop: 40, marginBottom: 16 }}>Rechnung</Text>
+        {/* the letter's "Betr." line */}
+        <Text style={{ fontSize: 13, fontWeight: 600, marginTop: 24, marginBottom: 14 }}>Rechnung Nr. {d.number}</Text>
 
         {/* Items */}
-        <View style={[s.row, { borderBottomColor: ink }]}>
+        <View style={[s.row, { borderBottomColor: INK }]}>
           <Text style={[s.th, { width: col.pos }]}>Pos.</Text>
           <Text style={[s.th, { flex: 1 }]}>Leistung</Text>
           <Text style={[s.th, s.num, { width: col.qty }]}>Menge</Text>
@@ -129,14 +118,14 @@ export async function renderInvoicePdf(d: InvoicePdf): Promise<Buffer> {
         <View style={{ marginTop: 8 }} wrap={false}>
           {d.vatRate > 0 && sum("Nettobetrag", eur(net))}
           {d.vatRate > 0 && sum(`zzgl. MwSt. ${percent(d.vatRate)}`, eur(vat))}
-          <View style={{ borderTopWidth: 0.8, borderTopColor: ink, marginLeft: 260, marginTop: 4 }} />
+          <View style={{ borderTopWidth: 0.8, borderTopColor: INK, marginLeft: 220, marginTop: 4 }} />
           {sum("Gesamtbetrag", eur(gross), true)}
         </View>
 
         {d.note ? <Text style={[s.small, { marginTop: 10 }]}>{d.note}</Text> : null}
 
         {/* Payment */}
-        <View wrap={false} style={{ flexDirection: "row", justifyContent: "space-between", marginTop: 26, padding: 14, backgroundColor: "#f4f8f6", borderRadius: 6 }}>
+        <View wrap={false} style={{ flexDirection: "row", justifyContent: "space-between", marginTop: 22, padding: 14, backgroundColor: "#f4f8f6", borderRadius: 6 }}>
           <View style={{ flex: 1, paddingRight: 16 }}>
             <Text style={s.bold}>Bitte überweise den Betrag bis zum {deDate(d.dueDate)}.</Text>
             {d.bank.iban ? (
@@ -160,14 +149,13 @@ export async function renderInvoicePdf(d: InvoicePdf): Promise<Buffer> {
           ) : null}
         </View>
 
-        {d.closing ? <Text style={{ marginTop: 24 }}>{d.closing}</Text> : null}
+        {d.closing ? <Text style={{ marginTop: 22 }}>{d.closing}</Text> : null}
 
-        {/* Footer */}
-        <View fixed style={{ position: "absolute", bottom: 28, left: 56, right: 56, borderTopWidth: 0.6, borderTopColor: RULE, paddingTop: 8, flexDirection: "row", justifyContent: "space-between" }}>
-          <Text style={[s.small, { fontSize: 7.5, flex: 1, paddingRight: 16 }]}>
-            {[d.look.brand, d.sender.phone && `Tel. ${d.sender.phone}`, d.sender.email, d.sender.web].filter(Boolean).join(" · ")}
-          </Text>
-          <Text style={[s.small, { fontSize: 7.5 }]}>{d.sender.taxId ? `Steuernr.: ${d.sender.taxId}` : ""}</Text>
+        {/* Footer: centred, 270 mm from the top like the Word template */}
+        <View fixed style={{ position: "absolute", top: 270.2 * MM, left: 25 * MM, right: 25 * MM, alignItems: "center", fontSize: 9, lineHeight: 1.6 }}>
+          {who ? <Text style={{ fontSize: 10 }}>{who}</Text> : null}
+          <Text>{piped([...where, d.sender.phone && `Tel.: ${d.sender.phone}`])}</Text>
+          <Text>{piped([d.sender.email, d.sender.web, d.sender.taxId && `Steuernr.: ${d.sender.taxId}`])}</Text>
         </View>
       </Page>
     </Document>

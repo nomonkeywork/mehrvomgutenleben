@@ -19,7 +19,7 @@ const dmSerifDisplay = DM_Serif_Display({ subsets: ["latin", "latin-ext"], prelo
 // Meike's brand font (logo, letterhead), from her design files; variable weight 100–700
 const josefinSans = localFont({ src: "../../lib/fonts/josefin-sans/JosefinSans-VariableFont_wght.woff2", weight: "100 700", preload: false, variable: "--font-josefin-sans" });
 
-const fonts: Record<FontKey, { variable: string }> = {
+const fonts: Record<FontKey, { variable: string; style: { fontFamily: string } }> = {
   geist,
   inter,
   "nunito-sans": nunitoSans,
@@ -35,5 +35,7 @@ const fonts: Record<FontKey, { variable: string }> = {
 
 export const fontVariables = [...Object.values(fonts), geistMono].map((f) => f.variable).join(" ");
 
-/** The admin (app/(payload)/layout.tsx) can't put classes on <html>, so it gets the default faces as plain CSS. */
-export const adminFontCss = `:root{--font-body:${geist.style.fontFamily},system-ui,sans-serif;--font-serif:${youngSerif.style.fontFamily},Georgia,serif}`;
+/** The admin (app/(payload)/layout.tsx) can't put classes on <html>, so it gets the faces as plain CSS:
+ *  Geist for text, the heading font from the CMS page "Design" for titles. */
+export const adminFontCss = (heading: string) =>
+  `:root{--font-body:${geist.style.fontFamily},system-ui,sans-serif;--font-serif:${(fonts[heading as FontKey] ?? youngSerif).style.fontFamily},Georgia,serif}`;

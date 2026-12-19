@@ -1,6 +1,7 @@
 "use client";
 
 import { Button, useDocumentInfo, useFormFields, useFormModified } from "@payloadcms/ui";
+import { eur, totals } from "@/lib/invoice/calc";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
@@ -44,6 +45,24 @@ export function InvoiceTools() {
       </Button>
       {!email && <p style={note}>Für den Versand eine E-Mail-Adresse beim Empfänger eintragen.</p>}
       {msg && <p style={{ ...note, opacity: 1 }}>{msg}</p>}
+    </div>
+  );
+}
+
+/** Invoice position, right of the VAT: gross of the row (Menge × Einzelpreis + MwSt.), updated while typing. */
+export function LineGross({ path }: { path: string }) {
+  const row = path.slice(0, path.lastIndexOf("."));
+  const menge = useFormFields(([f]) => f[`${row}.menge`]?.value);
+  const preis = useFormFields(([f]) => f[`${row}.preis`]?.value);
+  const mwst = useFormFields(([f]) => f[`${row}.mwst`]?.value);
+  const leistung = useFormFields(([f]) => f[`${row}.leistung`]?.value);
+  const known = typeof preis === "number";
+  const gross = totals([{ beschreibung: "", menge: Number(menge) || 0, preis: Number(preis) || 0, mwst: Number(mwst) || 0 }]).gross;
+  return (
+    <div className="field-type" style={{ flex: "1 1 30%" }}>
+      <span className="field-label">Gesamt (brutto)</span>
+      <div style={{ fontSize: 26, fontWeight: 600, lineHeight: "40px", whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums" }}>{known ? eur(gross) : "–"}</div>
+      {!known && Boolean(leistung) && <p style={{ ...note, marginTop: 4 }}>Preis kommt beim Speichern aus der Leistung.</p>}
     </div>
   );
 }

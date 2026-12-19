@@ -2,10 +2,13 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { girocodePayload, nextNumber, parsePrice, totals } from "./calc.ts";
 
-test("totals split VAT off the gross price; 0 % keeps it as is", () => {
-  assert.deepEqual(totals([{ beschreibung: "Einzelsitzung", menge: 2, preis: 150 }], 19), { gross: 30000, net: 25210, vat: 4790 });
-  assert.deepEqual(totals([{ beschreibung: "x", menge: 1, preis: 225 }, { beschreibung: "y", menge: 1, preis: 0.1 }], 0), { gross: 22510, net: 22510, vat: 0 });
-  assert.deepEqual(totals([], 19), { gross: 0, net: 0, vat: 0 });
+test("totals: net prices, VAT added per rate on the sum of its positions", () => {
+  const l = (menge: number, preis: number, mwst: number) => ({ beschreibung: "x", menge, preis, mwst });
+  assert.deepEqual(totals([l(2, 150, 19)]), { net: 30000, vat: 5700, gross: 35700, vats: [{ rate: 19, vat: 5700 }] });
+  // mixed: therapy without VAT, coaching with 19 %, 7 % rounded on the group sum (2 × 0.10 € → 0.01 €)
+  assert.deepEqual(totals([l(1, 225, 0), l(1, 100, 19), l(1, 0.1, 7), l(1, 0.1, 7)]), { net: 32520, vat: 1901, gross: 34421, vats: [{ rate: 19, vat: 1900 }, { rate: 7, vat: 1 }] });
+  assert.deepEqual(totals([l(1, 225, 0)]), { net: 22500, vat: 0, gross: 22500, vats: [] });
+  assert.deepEqual(totals([]), { net: 0, vat: 0, gross: 0, vats: [] });
 });
 
 test("prices from the services list", () => {

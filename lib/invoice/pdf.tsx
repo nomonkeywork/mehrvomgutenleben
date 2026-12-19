@@ -13,7 +13,6 @@ export type InvoicePdf = {
   sender: { lines: string[]; taxId: string; phone: string; email: string; web: string };
   recipient: { name: string; lines: string[] };
   lines: InvoiceLine[];
-  vatRate: number;
   bank: { holder: string; name: string; iban: string; bic: string; reference: string };
   note: string;
   closing: string;
@@ -43,7 +42,9 @@ const LOGO = { width: 123.6, height: 71 }; // logo-letterhead.png 515 × 296 px 
 /** A4 invoice laid out like the letterhead: centred logo, address window, right-aligned dates, centred footer with pink separators. */
 export async function renderInvoicePdf(d: InvoicePdf): Promise<Buffer> {
   register(d.font);
-  const { gross, net, vat } = totals(d.lines, d.vatRate);
+  const { gross, net, vat, vats } = totals(d.lines);
+  // a VAT column only when positions have different rates; otherwise the totals say it
+  const mixed = new Set(d.lines.map((l) => l.mwst)).size > 1;
   const s = StyleSheet.create({
     page: { paddingTop: 40, paddingBottom: 100, paddingHorizontal: 25 * MM, fontFamily: FAMILY, fontSize: 10, lineHeight: 1.45, color: INK },
     small: { fontSize: 8.5, color: MUTED },
@@ -52,7 +53,7 @@ export async function renderInvoicePdf(d: InvoicePdf): Promise<Buffer> {
     row: { flexDirection: "row", paddingVertical: 7, borderBottomWidth: 0.6, borderBottomColor: RULE },
     num: { textAlign: "right" },
   });
-  const col = { pos: 26, qty: 44, unit: 78, sum: 78 };
+  const col = { pos: 26, qty: 44, unit: 78, vat: 44, sum: 78 };
   const sum = (label: string, value: string, strong = false) => (
     <View style={{ flexDirection: "row", justifyContent: "flex-end", paddingVertical: strong ? 6 : 2 }}>
       <Text style={[{ width: 170 }, strong ? s.bold : {}]}>{label}</Text>
@@ -103,6 +104,7 @@ export async function renderInvoicePdf(d: InvoicePdf): Promise<Buffer> {
           <Text style={[s.th, { flex: 1 }]}>Leistung</Text>
           <Text style={[s.th, s.num, { width: col.qty }]}>Menge</Text>
           <Text style={[s.th, s.num, { width: col.unit }]}>Einzelpreis</Text>
+          {mixed ? <Text style={[s.th, s.num, { width: col.vat }]}>MwSt.</Text> : null}
           <Text style={[s.th, s.num, { width: col.sum }]}>Betrag</Text>
         </View>
         {d.lines.map((l, i) => (
@@ -111,13 +113,14 @@ export async function renderInvoicePdf(d: InvoicePdf): Promise<Buffer> {
             <Text style={{ flex: 1, paddingRight: 12 }}>{l.beschreibung}</Text>
             <Text style={[s.num, { width: col.qty }]}>{String(l.menge).replace(".", ",")}</Text>
             <Text style={[s.num, { width: col.unit }]}>{eur(Math.round(l.preis * 100))}</Text>
+            {mixed ? <Text style={[s.num, { width: col.vat }]}>{percent(l.mwst)}</Text> : null}
             <Text style={[s.num, { width: col.sum }]}>{eur(Math.round(l.menge * l.preis * 100))}</Text>
           </View>
         ))}
 
         <View style={{ marginTop: 8 }} wrap={false}>
-          {d.vatRate > 0 && sum("Nettobetrag", eur(net))}
-          {d.vatRate > 0 && sum(`zzgl. MwSt. ${percent(d.vatRate)}`, eur(vat))}
+          {vat > 0 && sum("Nettobetrag", eur(net))}
+          {vats.map((v) => <Fragment key={v.rate}>{sum(`zzgl. MwSt. ${percent(v.rate)}`, eur(v.vat))}</Fragment>)}
           <View style={{ borderTopWidth: 0.8, borderTopColor: INK, marginLeft: 220, marginTop: 4 }} />
           {sum("Gesamtbetrag", eur(gross), true)}
         </View>

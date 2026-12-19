@@ -59,7 +59,8 @@ export function LineGross({ path }: { path: string }) {
   const known = typeof preis === "number";
   const gross = totals([{ beschreibung: "", menge: Number(menge) || 0, preis: Number(preis) || 0, mwst: Number(mwst) || 0 }]).gross;
   return (
-    <div className="field-type" style={{ flex: "1 1 30%" }}>
+    // --field-width: Payload's row sizing (it subtracts the gap between fields), so it stays right of the VAT
+    <div className="field-type" style={{ ["--field-width" as string]: "30%" }}>
       <span className="field-label">Gesamt (brutto)</span>
       <div style={{ fontSize: 26, fontWeight: 600, lineHeight: "40px", whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums" }}>{known ? eur(gross) : "–"}</div>
       {!known && Boolean(leistung) && <p style={{ ...note, marginTop: 4 }}>Preis kommt beim Speichern aus der Leistung.</p>}

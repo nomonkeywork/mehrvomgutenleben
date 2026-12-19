@@ -10,6 +10,7 @@ import React from 'react'
 
 import { importMap } from './admin/importMap.js'
 import { adminFontCss } from '../(frontend)/fonts'
+import { getContent } from '@/cms/content'
 
 // Payload's admin renders per request (it reads the clock and the session); opt it out of
 // Next.js instant-navigation/prerender validation, like the admin page.
@@ -32,10 +33,11 @@ const serverFunction: ServerFunctionClient = async function (args) {
 // while Next.js still prerenders, which fails the render and shows React errors #419/#441 in the admin.
 const Layout = async ({ children }: Args) => {
   await connection()
+  const { fonts } = await getContent('design')
   return (
     <RootLayout config={config} importMap={importMap} serverFunction={serverFunction}>
-      {/* Edited: the website's fonts (Geist, Young Serif) for the admin, see custom.css */}
-      <style dangerouslySetInnerHTML={{ __html: adminFontCss }} />
+      {/* Edited: the website's fonts for the admin (Geist, titles in the "Design" heading font), see custom.css */}
+      <style dangerouslySetInnerHTML={{ __html: adminFontCss(fonts.heading) }} />
       {children}
     </RootLayout>
   )

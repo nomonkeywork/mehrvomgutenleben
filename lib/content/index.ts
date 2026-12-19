@@ -53,7 +53,7 @@ export const navCta: Link = { label: "Termin buchen", href: BOOKING };
 
 export const hero = {
   eyebrow: "ADHS im Erwachsenenalter",
-  headline: "„Zu sensibel, zu viel, zu bunt, zu anders\"",
+  headline: "„Zu sensibel, zu viel, zu bunt, zu anders“",
   sub: "- und endlich verstehen, warum.",
   cta: { label: "Kostenloses Kennenlerngespräch (10\u00a0min)", href: BOOKING } satisfies Link,
   secondary: { label: "Mehr über mich", href: "/ueber-mich" } satisfies Link,

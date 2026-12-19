@@ -50,11 +50,11 @@ export default function Hero({ hero, site, image, picker, hours, blocks }: { her
             {hero.headline}
           </h1>
           <p data-hero="sub" data-anim className="mt-5 text-2xl text-base-content/80 md:text-3xl">{hero.sub}</p>
-          <div data-hero="cta" data-anim className="mt-10 flex flex-wrap items-center gap-4">
-            <a href={hero.cta.href} className="btn btn-accent w-full rounded-(--radius-button) px-8 sm:btn-lg sm:w-auto">{hero.cta.label}</a>
+          <div data-hero="cta" data-anim className="mt-10 flex flex-wrap items-center gap-4 lg:w-max lg:flex-nowrap">
+            <a href={hero.cta.href} className="btn btn-accent h-auto min-h-(--size) w-full rounded-(--radius-button) px-8 py-2 sm:btn-lg sm:w-auto">{hero.cta.label}</a>
             <a href={hero.secondary.href} className="btn btn-ghost w-full rounded-(--radius-button) border-base-content/20 hover:border-secondary hover:bg-secondary sm:btn-lg sm:w-auto">{hero.secondary.label}</a>
           </div>
-          <p className="mt-4 text-sm text-base-content/70">{site.ctaNote.replace("*", "")}</p>
+          {site.ctaNote ? <p className="mt-4 text-sm text-base-content/70">{site.ctaNote.replace("*", "")}</p> : null}
         </div>
         <div data-hero="picker" data-anim className="mt-10 w-full max-w-[25rem]">
           <NextSlotsPicker copy={picker} hours={hours} blocks={blocks} />

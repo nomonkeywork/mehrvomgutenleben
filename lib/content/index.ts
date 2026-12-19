@@ -36,7 +36,7 @@ export const site = {
   description:
     "Meike Schumann – Heilpraktikerin für Psychotherapie, ADHS-Diagnostik & Coaching. Online und in Präsenz, auf Deutsch und Englisch.",
   cta: { label: "Kostenloses Erstgespräch*", href: BOOKING } satisfies Link,
-  ctaNote: "*10 minütiges, kostenloses Erstgespräch",
+  ctaNote: "", // optional line under the hero buttons; the 10 minutes are in the button label now
 };
 
 // In-page anchors; ids live on the section components.
@@ -55,7 +55,7 @@ export const hero = {
   eyebrow: "ADHS im Erwachsenenalter",
   headline: "„Zu sensibel, zu viel, zu bunt, zu anders\"",
   sub: "- und endlich verstehen, warum.",
-  cta: { label: "Kostenloses Kennenlerngespräch", href: BOOKING } satisfies Link,
+  cta: { label: "Kostenloses Kennenlerngespräch (10\u00a0min)", href: BOOKING } satisfies Link,
   secondary: { label: "Mehr über mich", href: "/ueber-mich" } satisfies Link,
 };
 

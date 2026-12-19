@@ -1,15 +1,20 @@
-// Invoice maths and formats, shared by the Rechnungen collection, the PDF and the mail. Prices are end prices (brutto),
-// like on the website; net and VAT are split off the total.
+// Invoice maths and formats, shared by the Rechnungen collection, the admin, the PDF and the mail.
+// Prices are net; every position has its own VAT rate, VAT is added per rate on the sum of its positions.
 
-export type InvoiceLine = { beschreibung: string; menge: number; preis: number };
+export type InvoiceLine = { beschreibung: string; menge: number; preis: number; mwst: number };
+export const VAT_RATES = [19, 7, 0];
 
 const cents = (eur: number) => Math.round(eur * 100);
+const lineNet = (l: InvoiceLine) => cents((Number(l.menge) || 0) * (Number(l.preis) || 0));
 
-/** Totals in cents. With 0 % no VAT is split off. */
-export function totals(lines: InvoiceLine[], vatRate: number) {
-  const gross = lines.reduce((sum, l) => sum + cents((Number(l.menge) || 0) * (Number(l.preis) || 0)), 0);
-  const net = vatRate > 0 ? Math.round(gross / (1 + vatRate / 100)) : gross;
-  return { gross, net, vat: gross - net };
+/** Totals in cents: net, VAT per rate (rates above 0, highest first), gross = net + VAT. */
+export function totals(lines: InvoiceLine[]) {
+  const netByRate = new Map<number, number>();
+  for (const l of lines) netByRate.set(Number(l.mwst) || 0, (netByRate.get(Number(l.mwst) || 0) ?? 0) + lineNet(l));
+  const vats = [...netByRate].filter(([rate]) => rate > 0).sort(([a], [b]) => b - a).map(([rate, net]) => ({ rate, vat: Math.round((net * rate) / 100) }));
+  const net = [...netByRate.values()].reduce((s, n) => s + n, 0);
+  const vat = vats.reduce((s, v) => s + v.vat, 0);
+  return { net, vat, gross: net + vat, vats };
 }
 
 export const eur = (c: number) => (c / 100).toLocaleString("de-DE", { style: "currency", currency: "EUR" });

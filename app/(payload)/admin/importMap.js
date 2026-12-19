@@ -1,5 +1,6 @@
 import { CreateInvoiceButton as CreateInvoiceButton_aff3ddb700d805bacad962e06f77fd58 } from '../../../cms/admin/InvoiceTools'
 import { BookingCalendar as BookingCalendar_c5c79866f032543eb82dc45da97a62f2 } from '../../../cms/admin/BookingCalendar'
+import { LineGross as LineGross_aff3ddb700d805bacad962e06f77fd58 } from '../../../cms/admin/InvoiceTools'
 import { InvoiceTools as InvoiceTools_aff3ddb700d805bacad962e06f77fd58 } from '../../../cms/admin/InvoiceTools'
 import { SlideRowLabel as SlideRowLabel_c4f8963d1898d8ce554e9bd77af305a1 } from '../../../cms/admin/SocialTools'
 import { SocialTools as SocialTools_c4f8963d1898d8ce554e9bd77af305a1 } from '../../../cms/admin/SocialTools'
@@ -24,6 +25,7 @@ import { VercelBlobClientUploadHandler as VercelBlobClientUploadHandler_16c82c5e
 export const importMap = {
   "/cms/admin/InvoiceTools#CreateInvoiceButton": CreateInvoiceButton_aff3ddb700d805bacad962e06f77fd58,
   "/cms/admin/BookingCalendar#BookingCalendar": BookingCalendar_c5c79866f032543eb82dc45da97a62f2,
+  "/cms/admin/InvoiceTools#LineGross": LineGross_aff3ddb700d805bacad962e06f77fd58,
   "/cms/admin/InvoiceTools#InvoiceTools": InvoiceTools_aff3ddb700d805bacad962e06f77fd58,
   "/cms/admin/SocialTools#SlideRowLabel": SlideRowLabel_c4f8963d1898d8ce554e9bd77af305a1,
   "/cms/admin/SocialTools#SocialTools": SocialTools_c4f8963d1898d8ce554e9bd77af305a1,

@@ -14,6 +14,7 @@ import * as migration_20261218_173606_absender_ungendered from './20261218_17360
 import * as migration_20261218_190500_reset_dashboard_layout from './20261218_190500_reset_dashboard_layout';
 import * as migration_20261219_174029_font_josefin_sans from './20261219_174029_font_josefin_sans';
 import * as migration_20261219_174829_hero_cta_label from './20261219_174829_hero_cta_label';
+import * as migration_20261219_180401_invoice_line_vat from './20261219_180401_invoice_line_vat';
 
 export const migrations = [
   {
@@ -94,6 +95,11 @@ export const migrations = [
   {
     up: migration_20261219_174829_hero_cta_label.up,
     down: migration_20261219_174829_hero_cta_label.down,
-    name: '20261219_174829_hero_cta_label'
+    name: '20261219_174829_hero_cta_label',
+  },
+  {
+    up: migration_20261219_180401_invoice_line_vat.up,
+    down: migration_20261219_180401_invoice_line_vat.down,
+    name: '20261219_180401_invoice_line_vat'
   },
 ];

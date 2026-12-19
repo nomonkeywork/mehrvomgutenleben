@@ -6,7 +6,7 @@ import { admins, isAdmin } from "./access";
 import { registry } from "./registry";
 import { fromCms } from "./schema";
 import { sendBookingMail, siteUrl } from "./mail";
-import { deDate, eur, fillVars, girocodePayload, nextNumber, parsePrice, totals, type InvoiceLine } from "@/lib/invoice/calc";
+import { deDate, eur, fillVars, girocodePayload, nextNumber, parsePrice, totals, VAT_RATES, type InvoiceLine } from "@/lib/invoice/calc";
 import { renderInvoicePdf } from "@/lib/invoice/pdf";
 import { loadFont } from "@/lib/social/render";
 import { services as defaultServices, type Service } from "@/lib/schedule";
@@ -56,8 +56,7 @@ export const InvoiceSettings: GlobalConfig = {
           number: "Muster",
           recipientName: "Max Mustermann",
           recipientAddress: "Musterstraße 1\n12345 Musterstadt",
-          items: paid.map((x) => ({ beschreibung: x.title, menge: 1, preis: parsePrice(x.price) ?? 0 })),
-          mwst: s.mwst ?? 19,
+          items: paid.map((x) => ({ beschreibung: x.title, menge: 1, preis: parsePrice(x.price) ?? 0, mwst: vatOf(s) })),
         });
         return pdfResponse(pdf, filename);
       },
@@ -94,7 +93,7 @@ export const InvoiceSettings: GlobalConfig = {
           defaultValue: 19,
           min: 0,
           max: 100,
-          admin: { width: "40%", description: "Vorschlag für neue Rechnungen, pro Rechnung änderbar. 0 = ohne MwSt., dann unten den Hinweis eintragen." },
+          admin: { width: "40%", description: "Vorschlag für neue Positionen (19, 7 oder 0), pro Position änderbar. 0 = ohne MwSt., dann unten den Hinweis eintragen." },
         },
       ],
     },
@@ -150,7 +149,7 @@ async function currentServices(req: PayloadRequest): Promise<Service[]> {
   return doc?.updatedAt ? (fromCms(doc, registry.termine.defaults).services as Service[]) : defaultServices;
 }
 
-type Item = { leistung?: string | null; beschreibung?: string | null; menge?: number | null; preis?: number | null };
+type Item = { leistung?: string | null; beschreibung?: string | null; menge?: number | null; preis?: number | null; mwst?: string | null };
 type Inv = {
   id?: number | string;
   number?: string | null;
@@ -161,21 +160,19 @@ type Inv = {
   recipientEmail?: string | null;
   leistungsdatum?: string | null;
   items?: Item[] | null;
-  mwst?: number | null;
   verlauf?: string | null;
   sentAt?: string | null;
 };
 const bookingId = (b: Inv["booking"]) => (b && typeof b === "object" ? b.id : b) ?? null;
-const invLines = (inv: Inv): InvoiceLine[] => (inv.items ?? []).map((i) => ({ beschreibung: i.beschreibung ?? "", menge: Number(i.menge) || 0, preis: Number(i.preis) || 0 }));
+const invLines = (inv: Inv): InvoiceLine[] => (inv.items ?? []).map((i) => ({ beschreibung: i.beschreibung ?? "", menge: Number(i.menge) || 0, preis: Number(i.preis) || 0, mwst: Number(i.mwst) || 0 }));
+/** VAT of new positions: Rechnungseinstellungen → MwSt., if it is one of the options, else 19 %. */
+const vatOf = (s: Settings) => String(VAT_RATES.includes(s.mwst ?? 19) ? (s.mwst ?? 19) : 19);
 
 /** Defaults, data from the linked booking and prices of the chosen services; runs before validation so "required" sees them. */
 const prefill: CollectionBeforeValidateHook = async ({ data = {}, originalDoc, operation, req }) => {
   const d = { ...(originalDoc as Inv), ...(data as Inv) };
-  if (operation === "create") {
-    const s = await settingsOf(req);
-    data.mwst ??= s.mwst ?? 19;
-    data.date ??= new Date().toISOString();
-  }
+  if (operation === "create") data.date ??= new Date().toISOString();
+  const vat = vatOf(await settingsOf(req));
   const services = await currentServices(req);
   const bid = bookingId(d.booking);
   if (bid && !d.recipientName) {
@@ -186,14 +183,15 @@ const prefill: CollectionBeforeValidateHook = async ({ data = {}, originalDoc, o
       if (!d.leistungsdatum && b.slot) data.leistungsdatum = deDate(b.slot.slice(0, 10));
       if (!d.items?.length) {
         const svc = services.find((x) => x.title === b.service);
-        data.items = [{ leistung: svc?.id, beschreibung: b.service ?? "", menge: 1, preis: parsePrice(svc?.price) ?? 0 }];
+        data.items = [{ leistung: svc?.id, beschreibung: b.service ?? "", menge: 1, preis: parsePrice(svc?.price) ?? 0, mwst: vat }];
       }
     }
   }
   if (Array.isArray(data.items))
     data.items = (data.items as Item[]).map((row) => {
       const svc = row.leistung ? services.find((x) => x.id === row.leistung) : undefined;
-      return svc ? { ...row, beschreibung: row.beschreibung || svc.title, preis: row.preis ?? parsePrice(svc.price) ?? 0 } : row;
+      const r = { ...row, mwst: row.mwst || vat };
+      return svc ? { ...r, beschreibung: r.beschreibung || svc.title, preis: r.preis ?? parsePrice(svc.price) ?? 0 } : r;
     });
   return data;
 };
@@ -205,7 +203,7 @@ const numberAndTotal: CollectionBeforeChangeHook = async ({ data, originalDoc, o
     data.number = nextNumber(year, docs.map((x) => String(x.number ?? "")));
   }
   const d = { ...(originalDoc as Inv), ...(data as Inv) };
-  data.betrag = totals(invLines(d), Number(d.mwst) || 0).gross / 100;
+  data.betrag = totals(invLines(d)).gross / 100;
   data.title = [d.number, d.recipientName].filter(Boolean).join(" · ");
   return data;
 };
@@ -218,8 +216,7 @@ async function invoicePdf(req: PayloadRequest, inv: Inv) {
     loadFont("Josefin Sans", 400),
     loadFont("Josefin Sans", 600),
   ]);
-  const mwst = Number(inv.mwst) || 0;
-  const { gross } = totals(invLines(inv), mwst);
+  const { gross } = totals(invLines(inv));
   const date = inv.date ?? new Date().toISOString();
   const due = new Date(new Date(date).getTime() + (s.zahlungsziel ?? 14) * 86_400_000).toISOString();
   const reference = fillVars(s.verwendungszweck || "Rechnung {rechnungsnummer}", { rechnungsnummer: inv.number ?? "", name: inv.recipientName ?? "" });
@@ -242,7 +239,6 @@ async function invoicePdf(req: PayloadRequest, inv: Inv) {
     },
     recipient: { name: inv.recipientName ?? "", lines: lines(inv.recipientAddress) },
     lines: invLines(inv),
-    vatRate: mwst,
     bank: { holder: s.kontoinhaber || senderLines[0] || "", name: s.bank ?? "", iban: iban.replace(/(.{4})/g, "$1 ").trim(), bic: s.bic ?? "", reference },
     note: s.hinweis ?? "",
     closing: s.abschluss ?? "",
@@ -361,13 +357,22 @@ export const Invoices: CollectionConfig = {
         {
           type: "row",
           fields: [
-            { name: "menge", label: "Menge", type: "number", defaultValue: 1, min: 0, admin: { width: "30%" } },
-            { name: "preis", label: "Einzelpreis (€, brutto)", type: "number", min: 0, admin: { width: "40%", step: 0.01 } },
+            { name: "menge", label: "Menge", type: "number", defaultValue: 1, min: 0, admin: { width: "20%" } },
+            { name: "preis", label: "Einzelpreis (€, netto)", type: "number", min: 0, admin: { width: "30%", step: 0.01 } },
+            {
+              name: "mwst",
+              label: "MwSt.",
+              type: "select",
+              options: VAT_RATES.map((r) => ({ label: `${r} %`, value: String(r) })),
+              defaultValue: async ({ req }) => vatOf(await settingsOf(req)),
+              admin: { width: "20%", isClearable: false },
+            },
+            // live gross of the row (Menge × Einzelpreis + MwSt.)
+            { name: "brutto", type: "ui", admin: { width: "30%", components: { Field: "/cms/admin/InvoiceTools#LineGross" } } },
           ],
         },
       ],
     },
-    { name: "mwst", label: "MwSt. in %", type: "number", min: 0, max: 100, admin: { description: "Die Preise sind Endpreise; Netto und MwSt. werden herausgerechnet. 0 = ohne MwSt. (Hinweis unter „Rechnungseinstellungen“)." } },
     // sidebar
     {
       name: "status",

@@ -4,7 +4,7 @@ import { BOOKING, site, type Item, type Link } from "@/lib/content";
 export const hero = {
   eyebrow: "ÜBER MICH",
   title: "Über Meike Schumann",
-  lede: "Heilpraktikerin für Psychotherapie, ADHS Diagnostik und Coaching. Als Therapeutin online begleite ich Menschen, die sich innerlich oft „zu sensibel, zu viel, zu bunt, zu anders\" fühlen und die sich nach Klarheit, Entlastung und alltagstauglichen Veränderungen sehnen.",
+  lede: "Heilpraktikerin für Psychotherapie, ADHS Diagnostik und Coaching. Als Therapeutin online begleite ich Menschen, die sich innerlich oft „zu sensibel, zu viel, zu bunt, zu anders“ fühlen und die sich nach Klarheit, Entlastung und alltagstauglichen Veränderungen sehnen.",
   actions: [
     { label: "Kostenloses Erstgespräch", href: BOOKING },
     { label: "Qualifikationen ansehen", href: "#qualifikationen" },
@@ -18,7 +18,7 @@ export const story = {
   title: "Vom Funktionieren zur echten Veränderung",
   paragraphs: [
     "Bevor ich therapeutisch gearbeitet habe, war ich viele Jahre in einem sehr strukturierten, klassischen Berufsleben unterwegs. Ich kenne den Spagat zwischen Funktionieren, hohen Ansprüchen, Verantwortung und gleichzeitig innerem Stress aus eigener Erfahrung.",
-    "Der Schritt in die psychotherapeutische Arbeit und ins Coaching war für mich eine bewusste Entscheidung: weg vom bloßen „Durchhalten\", hin zu echter innerer Veränderung, bei mir selbst und bei den Menschen, mit denen ich arbeite.",
+    "Der Schritt in die psychotherapeutische Arbeit und ins Coaching war für mich eine bewusste Entscheidung: weg vom bloßen „Durchhalten“, hin zu echter innerer Veränderung, bei mir selbst und bei den Menschen, mit denen ich arbeite.",
     "In meinen Sitzungen findest du einen Raum, in dem du dich nicht rechtfertigen oder kleiner machen musst. Wir schauen gemeinsam auf deine Geschichte, deine Muster und deine Stärken, klar, strukturiert und mit viel Mitgefühl und einer Portion Humor.",
     "Methodisch arbeite ich als Heilpraktikerin für Psychotherapie online vor allem mit Kognitiver Verhaltenstherapie, systemischen Ansätzen, körperorientierten Elementen wie Atem und Yin Yoga und, wenn du möchtest, Human Design als Reflexions-Tool für Entscheidungen und Selbstverständnis.",
   ],
@@ -28,13 +28,13 @@ export const adhs = {
   eyebrow: "WARUM ICH ADHS VERSTEHE",
   title: "Meine eigene ADHS Diagnose mit 52",
   paragraphs: [
-    "Ein wichtiger Wendepunkt in meinem Leben war meine eigene ADHS Diagnose im Erwachsenenalter, 2025, mit 52 Jahren. Plötzlich ergaben viele alte Muster Sinn: dieses ständige „zu sensibel, zu viel, zu bunt, zu anders\".",
-    "Statt einfach nur „irgendwie falsch\" zu sein, bekam mein Erleben einen Namen und damit auch neue Möglichkeiten, liebevoller mit mir umzugehen und meinen Alltag anders zu strukturieren.",
-    "Diese Erfahrung fließt direkt in meine Arbeit ein: Ich weiß, wie es sich anfühlt, sich jahrelang zu fragen „Was stimmt nicht mit mir?\" und wie befreiend es sein kann, sich endlich zu verstehen.",
+    "Ein wichtiger Wendepunkt in meinem Leben war meine eigene ADHS Diagnose im Erwachsenenalter, 2025, mit 52 Jahren. Plötzlich ergaben viele alte Muster Sinn: dieses ständige „zu sensibel, zu viel, zu bunt, zu anders“.",
+    "Statt einfach nur „irgendwie falsch“ zu sein, bekam mein Erleben einen Namen und damit auch neue Möglichkeiten, liebevoller mit mir umzugehen und meinen Alltag anders zu strukturieren.",
+    "Diese Erfahrung fließt direkt in meine Arbeit ein: Ich weiß, wie es sich anfühlt, sich jahrelang zu fragen „Was stimmt nicht mit mir?“ und wie befreiend es sein kann, sich endlich zu verstehen.",
   ],
   // Pull quote for the QuoteBand: the second half of the last paragraph above.
   quote:
-    "Ich weiß, wie es sich anfühlt, sich jahrelang zu fragen „Was stimmt nicht mit mir?\" und wie befreiend es sein kann, sich endlich zu verstehen.",
+    "Ich weiß, wie es sich anfühlt, sich jahrelang zu fragen „Was stimmt nicht mit mir?“ und wie befreiend es sein kann, sich endlich zu verstehen.",
   name: site.person,
   sub: "Heilpraktikerin für Psychotherapie, ADHS Diagnostik und Coaching.",
   // Labels are short tags; values are taken from this page's copy.

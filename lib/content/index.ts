@@ -64,7 +64,7 @@ export const welcome = {
   title: "Ich bin Meike Schumann",
   lead: "Heilpraktikerin für Psychotherapie, systemischer Coach, ADHS-Expertin und selbst betroffen.",
   paragraphs: [
-    "Ich unterstütze Menschen, die sich innerlich oft „zu sensibel, zu viel, zu bunt, zu anders\" fühlen – und die sich nach Klarheit, Entlastung und alltagstauglichen Veränderungen sehnen.",
+    "Ich unterstütze Menschen, die sich innerlich oft „zu sensibel, zu viel, zu bunt, zu anders“ fühlen – und die sich nach Klarheit, Entlastung und alltagstauglichen Veränderungen sehnen.",
     "Ich arbeite auf Deutsch und Englisch, hauptsächlich online per Videocall und auf Anfrage auch in Präsenz in Hannover/Wedemark oder zeitweise an der Algarve (Portugal).",
   ],
 };
@@ -202,12 +202,12 @@ export const testimonials = {
   items: [
     {
       quote:
-        "„Die Techniken, die vor, während oder nach einer belastenden Situation eingesetzt werden können, sind verblüffend einfach zu erlernen und sehr effektiv! Ich bin nun viel gelassener und empfinde viel mehr Freude an meinem Leben.\"",
+        "„Die Techniken, die vor, während oder nach einer belastenden Situation eingesetzt werden können, sind verblüffend einfach zu erlernen und sehr effektiv! Ich bin nun viel gelassener und empfinde viel mehr Freude an meinem Leben.“",
       name: "Claudia S.",
     },
     {
       quote:
-        "„Sie hat es geschafft, dass ich mich wieder wahrnehmen und fühlen kann. Frau Schumann öffnete wieder meinen Blick für die schönen Dinge und gibt mir Methoden an die Hand, mit den anderen Dingen besser umzugehen.\"",
+        "„Sie hat es geschafft, dass ich mich wieder wahrnehmen und fühlen kann. Frau Schumann öffnete wieder meinen Blick für die schönen Dinge und gibt mir Methoden an die Hand, mit den anderen Dingen besser umzugehen.“",
       name: "Ramona S.",
     },
   ] satisfies Testimonial[],

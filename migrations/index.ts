@@ -16,6 +16,7 @@ import * as migration_20261219_174029_font_josefin_sans from './20261219_174029_
 import * as migration_20261219_174829_hero_cta_label from './20261219_174829_hero_cta_label';
 import * as migration_20261219_180401_invoice_line_vat from './20261219_180401_invoice_line_vat';
 import * as migration_20261219_193615_hero_closing_quote from './20261219_193615_hero_closing_quote';
+import * as migration_20261219_194737_german_closing_quotes from './20261219_194737_german_closing_quotes';
 
 export const migrations = [
   {
@@ -106,6 +107,11 @@ export const migrations = [
   {
     up: migration_20261219_193615_hero_closing_quote.up,
     down: migration_20261219_193615_hero_closing_quote.down,
-    name: '20261219_193615_hero_closing_quote'
+    name: '20261219_193615_hero_closing_quote',
+  },
+  {
+    up: migration_20261219_194737_german_closing_quotes.up,
+    down: migration_20261219_194737_german_closing_quotes.down,
+    name: '20261219_194737_german_closing_quotes'
   },
 ];

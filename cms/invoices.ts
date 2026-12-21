@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import QRCode from "qrcode";
 import { type CollectionBeforeChangeHook, type CollectionBeforeValidateHook, type CollectionConfig, type Endpoint, type GlobalConfig, type PayloadRequest } from "payload";
-import { admins, isAdmin } from "./access";
+import { admins, deny, isAdmin } from "./access";
 import { registry } from "./registry";
 import { fromCms } from "./schema";
 import { sendBookingMail, siteUrl } from "./mail";
@@ -12,7 +12,6 @@ import { loadFont } from "@/lib/social/render";
 import { services as defaultServices, type Service } from "@/lib/schedule";
 
 type U = { roles?: string[] | null } | null | undefined;
-const deny = () => Response.json({ error: "Nicht angemeldet" }, { status: 401 });
 const param = (req: PayloadRequest, k: string) => String((req.routeParams as Record<string, unknown> | undefined)?.[k] ?? "");
 const IBAN_RE = /^[A-Z]{2}\d{2}[A-Z0-9]{10,30}$/;
 
@@ -49,7 +48,7 @@ export const InvoiceSettings: GlobalConfig = {
       path: "/beispiel.pdf",
       method: "get",
       handler: async (req) => {
-        if (!isAdmin(req.user as U)) return deny();
+        if (!isAdmin(req.user as U)) return deny(req);
         const s = await settingsOf(req);
         const paid = (await currentServices(req)).filter((x) => (parsePrice(x.price) ?? 0) > 0).slice(0, 2);
         const { pdf, filename } = await invoicePdf(req, {
@@ -66,7 +65,7 @@ export const InvoiceSettings: GlobalConfig = {
       path: "/girocode.png",
       method: "get",
       handler: async (req) => {
-        if (!isAdmin(req.user as U)) return deny();
+        if (!isAdmin(req.user as U)) return deny(req);
         const s = await settingsOf(req);
         if (!s.iban) return Response.json({ error: "Noch keine IBAN" }, { status: 404 });
         const png = await QRCode.toBuffer(girocodePayload({ name: s.kontoinhaber || lines(s.absender)[0] || "", iban: s.iban, bic: s.bic ?? "" }), { errorCorrectionLevel: "M", margin: 2, width: 480 });
@@ -259,7 +258,7 @@ const endpoints: Endpoint[] = [
     path: "/:id/pdf",
     method: "get",
     handler: async (req) => {
-      if (!isAdmin(req.user as U)) return deny();
+      if (!isAdmin(req.user as U)) return deny(req);
       const { pdf, filename } = await invoicePdf(req, await getInvoice(req));
       return pdfResponse(pdf, filename);
     },
@@ -268,7 +267,7 @@ const endpoints: Endpoint[] = [
     path: "/:id/send",
     method: "post",
     handler: async (req) => {
-      if (!isAdmin(req.user as U)) return deny();
+      if (!isAdmin(req.user as U)) return deny(req);
       const inv = await getInvoice(req);
       if (!inv.recipientEmail) return Response.json({ error: "Bitte zuerst eine E-Mail-Adresse beim Empfänger eintragen und speichern." }, { status: 400 });
       const { pdf, gross, due, filename } = await invoicePdf(req, inv);
@@ -295,7 +294,7 @@ const endpoints: Endpoint[] = [
     path: "/from-booking/:bookingId",
     method: "post",
     handler: async (req) => {
-      if (!isAdmin(req.user as U)) return deny();
+      if (!isAdmin(req.user as U)) return deny(req);
       const doc = await req.payload.create({ collection: "invoices", data: { booking: Number(param(req, "bookingId")) || param(req, "bookingId") }, req, overrideAccess: true });
       return Response.json({ id: doc.id });
     },

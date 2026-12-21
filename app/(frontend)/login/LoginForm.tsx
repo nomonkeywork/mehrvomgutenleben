@@ -6,9 +6,10 @@ import { useState, type FormEvent } from "react";
 /** Posts to Payload's login endpoint (sets the auth cookie), then opens the admin. */
 export default function LoginForm() {
   const params = useSearchParams();
-  // Payload sends ?redirect=/admin/...; only follow admin paths, never another site.
+  // Payload sends ?redirect=/admin/..., cms/access.ts deny() ?redirect=/api/... (PDF links);
+  // only follow those paths on this site, never another one.
   const wanted = params.get("redirect") ?? "";
-  const target = /^\/admin(\/|$)/.test(wanted) ? wanted : "/admin";
+  const target = /^\/(admin|api)(\/|$)/.test(wanted) ? wanted : "/admin";
   const [error, setError] = useState("");
   const [sending, setSending] = useState(false);
 

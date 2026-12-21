@@ -1,5 +1,5 @@
 import { APIError, type CollectionBeforeChangeHook, type CollectionConfig, type Endpoint, type PayloadRequest } from "payload";
-import { isAdmin, admins } from "../access";
+import { isAdmin, admins, deny } from "../access";
 import { aiConfigured, draftPost } from "@/lib/social/draft";
 import { renderSlide, SLIDE_TEMPLATES } from "@/lib/social/render";
 import { zip } from "@/lib/social/zip";
@@ -23,7 +23,6 @@ export const FORMATS = [
 ] as const;
 
 type U = { roles?: string[] | null } | null | undefined;
-const deny = () => Response.json({ error: "Nicht angemeldet" }, { status: 401 });
 const param = (req: PayloadRequest, k: string) => String((req.routeParams as Record<string, unknown> | undefined)?.[k] ?? "");
 
 const fail = (error: string, status = 400) => Response.json({ error }, { status });
@@ -35,7 +34,7 @@ const endpoints: Endpoint[] = [
     path: "/:id/slide/:n",
     method: "get",
     handler: async (req) => {
-      if (!isAdmin(req.user as U)) return deny();
+      if (!isAdmin(req.user as U)) return deny(req);
       const post = await getPost(req);
       const slides = post.slides ?? [];
       const n = Number(param(req, "n").replace(/\.png$/, ""));
@@ -49,7 +48,7 @@ const endpoints: Endpoint[] = [
     path: "/:id/slides.zip",
     method: "get",
     handler: async (req) => {
-      if (!isAdmin(req.user as U)) return deny();
+      if (!isAdmin(req.user as U)) return deny(req);
       const post = await getPost(req);
       const slides = post.slides ?? [];
       if (!slides.length) return Response.json({ error: "Noch keine Slides" }, { status: 404 });
@@ -85,7 +84,7 @@ const endpoints: Endpoint[] = [
     path: "/:id/instagram",
     method: "post",
     handler: async (req) => {
-      if (!isAdmin(req.user as U)) return deny();
+      if (!isAdmin(req.user as U)) return deny(req);
       const post = await getPost(req);
       if (post.instagramUrl || post.status === "gepostet") return fail("Dieser Post ist schon als gepostet markiert.", 409);
       if (post.format === "reel") return fail("Reels (Video) bitte weiterhin direkt in Instagram posten.");
@@ -113,7 +112,7 @@ const endpoints: Endpoint[] = [
     path: "/:id/draft",
     method: "post",
     handler: async (req) => {
-      if (!isAdmin(req.user as U)) return deny();
+      if (!isAdmin(req.user as U)) return deny(req);
       const post = await getPost(req);
       try {
         const data = await draftPost(req, post);
